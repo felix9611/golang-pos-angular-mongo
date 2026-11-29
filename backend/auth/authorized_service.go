@@ -1,10 +1,11 @@
 package auth
 
 import (
+	"errors"
 	"golang-pos-mongo-backend/backend/dto"
 	"golang-pos-mongo-backend/backend/services"
 	"golang-pos-mongo-backend/backend/tools"
-	"net"
+	"net/netip"
 	"os"
 	"strings"
 
@@ -12,6 +13,26 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
+
+var InvalidApiAddress = map[netip.Addr]struct{}{
+	netip.MustParseAddr("0.0.0.0"):   {},
+	netip.MustParseAddr("127.0.0.1"): {},
+	netip.MustParseAddr("1.1.1.1"):   {},
+	netip.MustParseAddr("1.2.3.4"):   {},
+	netip.MustParseAddr("::1"):       {},
+	netip.MustParseAddr("::"):        {},
+}
+
+func IsInvalidIP(ipStr string) bool {
+	addr, err := netip.ParseAddr(ipStr)
+	if err != nil {
+		return true
+	}
+	addr = addr.Unmap()
+
+	_, exists := InvalidApiAddress[addr]
+	return exists
+}
 
 type AuthUser struct {
 	Username   string               `json:"username"`
@@ -76,23 +97,25 @@ func LoginAuthenticator() func(c *gin.Context) (interface{}, error) {
 			rayId = c.GetHeader("CF-Ray")
 		}
 
-		var InvalidApiAddress = map[string]struct{}{
-			"0.0.0.0":   {},
-			"127.0.0.1": {},
-			"1.1.1.1":   {},
-			"1.2.3.4":   {},
-			"::1":       {},
-			"::":        {},
+		ip := strings.TrimSpace(ipAddress)
+		addr, err := netip.ParseAddr(ip)
+
+		if err != nil {
+			return nil, errors.New("invalid IP address")
 		}
 
-		ip := strings.TrimSpace(ipAddress)
-		_, invalid := InvalidApiAddress[ip]
+		addr = addr.Unmap()
 
-		if ip == "" || net.ParseIP(ip) == nil || invalid {
-			c.JSON(401, gin.H{
-				"code":    401,
-				"message": "Not Allow to login!",
-			})
+		_, invalid := InvalidApiAddress[addr]
+
+		if invalid ||
+			addr.IsUnspecified() ||
+			addr.IsLoopback() ||
+			addr.IsMulticast() ||
+			addr.IsLinkLocalUnicast() ||
+			addr.Zone() != "" {
+
+			return nil, errors.New("IP address is not allowed")
 		}
 
 		userID := loginVals.Username
@@ -109,10 +132,10 @@ func LoginAuthenticator() func(c *gin.Context) (interface{}, error) {
 		}
 
 		if user.Password != hashedPassword {
-			services.AddLoginRecord(user.Username, loginVals.IpAddress, "failed", rayId)
+			services.AddLoginRecord(user.Username, ipAddress, "failed", rayId)
 			return nil, jwt.ErrFailedAuthentication
 		} else {
-			services.AddLoginRecord(user.Username, loginVals.IpAddress, "success", rayId)
+			services.AddLoginRecord(user.Username, ipAddress, "success", rayId)
 			return &AuthUser{
 				Username:   user.Username,
 				RoleIds:    user.Roles,
