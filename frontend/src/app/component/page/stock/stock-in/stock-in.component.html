@@ -1,70 +1,105 @@
-<div class="bg-white p-[1rem]">
-    <div class="py-2 font-bold text-[2rem] pl-5">
+<div class="bg-white">
+    <div class="py-2 font-bold text-[2rem] pl-5 text-center">
       Stock In
     </div>
     <div class="grid lg:grid-cols-3 gap-2">
         <div class="lg:col-span-1">
-            <form nz-form>
-                <nz-form-item>
-                    <div class="px-1 w-[105px] flex items-center">Product Code</div>
-                      <nz-form-control>
-                        <input nz-input type="text" name="productCode" [(ngModel)]="stockInForm.productCode" (ngModelChange)="productCodeChanged($event)" />
-                      </nz-form-control>
-                </nz-form-item>
-                <nz-form-item>
-                    <div class="px-1 w-[105px] flex items-center">Product Code</div>
-                      <nz-form-control>
-                        <input nz-input type="text" name="productName" [(ngModel)]="productForm.productName" [disabled]="true" />
-                      </nz-form-control>
-                </nz-form-item>
-                <nz-form-item>
-                    <div class="px-1 w-[105px] flex items-center">Location</div>
-                      <nz-form-control>
-                        <app-filter-list-small
-                          class="w-[78%]"
-                          label="Location"
-                          [apiUrl]="'/base/location/filter/list'"
-                          [requestBody]="placeSearchForm"
-                          [postApi]="loadPlaceLists"
-                          [multiple]="false"
-                          [searchDataKey]="['placeCode', 'placeName']"
-                          [(singleValue)]="stockInForm.locationId"
-                          (singleValueChange)="stockInForm.locationId"
+            <section class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+                <div
+                class="p-[0px_20px] overflow-y-auto [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px]"
+                >
+                    <label>Product Code 
+                        <input
+                            class="[font:inherit] h-[36px]"
+                            [(ngModel)]="stockInForm.productCode"
+                            placeholder="Product Code"
+                            (ngModelChange)="productCodeChanged($event)"
                         />
-                      </nz-form-control>
-                </nz-form-item>
-                <nz-form-item>
-                    <div class="px-1 w-[105px] flex items-center">Qty</div>
-                    <nz-form-control class="w-full">
-                        <nz-input-number [style.width.%]="100" name="qty" [(ngModel)]="stockInForm.qty" (ngModelChange)="qtyChanged($event)"></nz-input-number>
-                    </nz-form-control>
-                </nz-form-item>
-                <nz-form-item>
-                    <div class="px-1 w-[105px] flex items-center">Total Cost Price</div>
-                    <nz-form-control class="w-full">
-                        <nz-input-number [style.width.%]="100" name="totalCost" [(ngModel)]="stockInForm.totalCost" [nzDisabled]="true"></nz-input-number>
-                    </nz-form-control>
-                </nz-form-item>
-                <nz-form-item>
-                    <div class="w-[105px] flex items-center">Total Retail Price</div>
-                    <nz-form-control class="w-full">
-                        <nz-input-number [style.width.%]="100" name="totalPrice" [(ngModel)]="stockInForm.totalPrice" [nzDisabled]="true"></nz-input-number>
-                    </nz-form-control>
-                </nz-form-item>
-                <div class="flex gap-5">
+                    </label>
+                    <label>Product Name 
+                        <input
+                            class="[font:inherit] h-[36px]"
+                            [(ngModel)]="productForm.productName"
+                            placeholder="Product Name"
+                        />
+                    </label>
+                    <label>Location
+                        <app-filter-list-api
+                            class="h-[36px]"
+                            label="Location"
+                            [apiUrl]="'/base/location/filter/list'"
+                            [requestBody]="placeSearchForm"
+                            [postApi]="loadPlaceLists"
+                            [multiple]="false"
+                            [searchDataKey]="['placeCode', 'placeName']"
+                            [(singleValue)]="stockInForm.locationId"
+                            (singleValueChange)="stockInForm.locationId"
+                        />
+                    </label>
+                    <label>Qtys
+                        <div class="relative w-full">
+                            <input
+                                type="number"
+                                class="h-[36px] left-6 w-full border rounded text-center"
+                                name="qty"
+                                [(ngModel)]="stockInForm.qty"
+                                step="1"
+                                min="0"
+                                (ngModelChange)="qtyChanged($event)"
+                            />
+                        </div>
+                    </label>
+                    <label>Total Cost Price
+                        <div class="relative w-full">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                $
+                            </span>
+                            <input
+                                type="number"
+                                class="h-[36px] left-6 w-full border rounded text-center"
+                                name="qty"
+                                [(ngModel)]="stockInForm.totalCost"
+                                step="1"
+                                min="0"
+                                disabled
+                                (ngModelChange)="qtyChanged($event)"
+                            />
+                        </div>
+                    </label>
+                    <label>Total Retail Price
+                        <div class="relative w-full">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                $
+                            </span>
+                            <input
+                                type="number"
+                                class="h-[36px] left-6 w-full border rounded text-center"
+                                name="qty"
+                                [(ngModel)]="stockInForm.totalPrice"
+                                step="1"
+                                min="0"
+                                disabled
+                                (ngModelChange)="qtyChanged($event)"
+                            />
+                        </div>
+                    </label>
+                </div>
+                <div class="p-5 flex gap-5">
                     <div (click)="resetForm()" class="rounded-lg border-2 text-[#bf7b00] border-[#bf7b00] bg-[#fbd695] hover:bg-[#dabc87] p-1 w-[100px] text-center ">
                       Reset
                     </div>
                     <div (click)="submitForm()" class="rounded-lg border-2 text-[#32c244] border-[#32c244] bg-[#a2ff80] hover:bg-[#91e274] p-1 w-[100px] text-center ">
                       Submit
                     </div>
-                  </div>
-            </form>
+                </div>
+            </section>
         </div>
-        <div class="lg:col-span-2">
-          @if (reloadProductLocation) {
-            <product-location/>
-          }
+        <div class="lg:col-span-2 overflow-auto">
+            <div class="py-2 overflow-auto">
+                @if (reloadProductLocation) {
+                <product-location/>
+                }
+            </div>
         </div>
     </div>
 </div>
