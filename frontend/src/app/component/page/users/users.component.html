@@ -1,6 +1,6 @@
 <div class="bg-white px-[2rem]">
     @if(userRightInside.read && (superAdmin || manager)) {
-        <div class="p-1  lg:p-6">
+        <div class="p-1">
             <div class="flex grid lg:grid-cols-6 gap-3 py-5">
                 <div class="">
                     <input class="h-full" nz-input type="text" id="name" name="name" placeholder="Input Name/Code" [(ngModel)]="searchForm.name" />

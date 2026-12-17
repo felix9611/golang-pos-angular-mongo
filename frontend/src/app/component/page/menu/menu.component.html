@@ -1,6 +1,6 @@
 <div class="bg-white px-[2rem]">
     @if (userRightInside.read) {
-        <div class="p-1  lg:p-6">
+        <div class="p-1">
             <div class="grid lg:grid-cols-9 gap-2 py-5">
                 <div class="lg:col-span-2">
                     <input class="h-full" nz-input type="text" id="name" name="name" placeholder="Input Name" [(ngModel)]="searchForm.name" />
@@ -75,7 +75,6 @@
                     </tbody>
                 </nz-table>
             </div>
-            
 
             <nz-modal 
                 nzWidth="800px"
