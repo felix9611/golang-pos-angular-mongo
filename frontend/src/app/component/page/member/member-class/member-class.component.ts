@@ -113,15 +113,6 @@ export class MemberClassesComponent {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadMemberClassesLists()
-
-            this.editForm = {
-                id: '',
-                classCode: '',
-                className: '',
-                remark:  ''
-            }
-            
-            this.okText = 'Create'
         }
     }
 
@@ -136,6 +127,14 @@ export class MemberClassesComponent {
     }
 
     closeDialog() {
+        this.editForm = {
+            id: '',
+            classCode: '',
+            className: '',
+            remark:  ''
+        }
+            
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 
