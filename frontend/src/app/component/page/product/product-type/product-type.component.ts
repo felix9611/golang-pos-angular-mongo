@@ -117,16 +117,6 @@ export class ProductTypeComponent {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadLocationLists()
-
-            this.editForm = {
-                id: '',
-                typeCode: '',
-                typeName: '',
-                typeOtherName: '',
-                remark: ''
-            }
-            
-            this.okText = 'Create'
         }
     }
 
@@ -141,6 +131,15 @@ export class ProductTypeComponent {
     }
 
     closeDialog() {
+        this.editForm = {
+            id: '',
+            typeCode: '',
+            typeName: '',
+            typeOtherName: '',
+            remark: ''
+        }
+            
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 
