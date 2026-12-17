@@ -18,7 +18,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select'
 import { findMenuItem } from '../../tool-function'
 import { UserStoreService } from '../../../../state/user.service'
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox'
-import { ListOption } from '../../components/filter-list/filter-list.component'
+import { FilterListApi, ListOption } from '../../components/filter-list/filter-list.component'
 import { FilterListApiSmall } from '../../components/filter-list-small/filter-list.component'
 
 @Component({
@@ -36,7 +36,8 @@ import { FilterListApiSmall } from '../../components/filter-list-small/filter-li
         NzUploadModule,
         NzSelectModule,
         NzCheckboxModule,
-        FilterListApiSmall
+        FilterListApiSmall,
+        FilterListApi
     ],
     templateUrl: './users.component.html',
     styleUrl: './users.component.css',
@@ -167,18 +168,6 @@ export class UsersComponent {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadUserLists()
-
-            this.editForm = {
-                id: '',
-                username: '',
-                avatarBase64: '',
-                deptIds: [],
-                email: '',
-                roles: [],
-                placeIds: []
-            }
-
-            this.okText = 'Create'
         }
     }
 
@@ -193,6 +182,17 @@ export class UsersComponent {
     }
 
     closeDialog() {
+         this.editForm = {
+            id: '',
+            username: '',
+            avatarBase64: '',
+            deptIds: [],
+            email: '',
+            roles: [],
+            placeIds: []
+        }
+
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 
