@@ -110,15 +110,6 @@ export class CodeTypeComponent {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadCodeTypeLists()
-
-            this.editForm = {
-                id: '',
-                valueCode: '',
-                valueName: '',
-                type: ''
-            }
-
-            this.okText = 'Create'
         }
     }
 
@@ -133,6 +124,14 @@ export class CodeTypeComponent {
     }
 
     closeDialog() {
+        this.editForm = {
+            id: '',
+            valueCode: '',
+            valueName: '',
+            type: ''
+        }
+
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 
