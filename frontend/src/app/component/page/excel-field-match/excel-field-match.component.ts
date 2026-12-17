@@ -126,16 +126,6 @@ export class ExcelFieldMatchComponent {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadRecordLists()
-
-            this.editForm = {
-                id: '',
-                functionCode: '',
-                functionName: '',
-                functionType: '',
-                fieldLists: []
-            }
-            
-            this.okText = 'Create'
         }
     }
 
@@ -150,6 +140,15 @@ export class ExcelFieldMatchComponent {
     }
 
     closeDialog() {
+        this.editForm = {
+            id: '',
+            functionCode: '',
+            functionName: '',
+            functionType: '',
+            fieldLists: []
+        }
+            
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 
