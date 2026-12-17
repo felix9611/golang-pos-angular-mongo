@@ -37,10 +37,14 @@ export class HeaderComponent implements OnInit{
         username: '',
         accessToken: '',
         avatarBase64: '',
-        deptIds: [],
         roles: [],
         roleLists: [],
-        email: '', 
+        email: '',
+        loginRecords: [],
+        placeIds: [],
+        locations: [],
+        deptIds: [],
+        departments: [],
     }
 
     ngOnInit() {

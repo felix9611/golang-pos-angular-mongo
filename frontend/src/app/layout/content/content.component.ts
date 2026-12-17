@@ -8,7 +8,7 @@ import { RouterOutlet } from '@angular/router';
     styleUrls: ['./content.component.scss']
 })
 export class ContentComponent {
-    isMenuExpanded: boolean = window.innerWidth > 200; // Expand only on large screens
+    isMenuExpanded: boolean = window.innerWidth > 200 // Expand only on large screens
     screenWidth: number = window.innerWidth;
 
     @HostListener('window:resize', ['$event'])

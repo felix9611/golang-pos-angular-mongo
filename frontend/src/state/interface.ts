@@ -4,7 +4,7 @@ export interface UserInfo {
     accessToken: string
     roles?: any[]
     deptIds?: any[]
-    departments?: any[]
+    departments: any[]
     avatarBase64?: string
     email: string
     lastLogin?: string

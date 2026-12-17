@@ -37,7 +37,8 @@ export class MenuComponent implements OnInit{
 
     ngOnInit() {
         this.userService.menu$.subscribe(menuItems => {
-            this.menuItems = menuItems
+            const finalData = this.sortMenusRecursive(menuItems)
+            this.menuItems = finalData
         })
     }
 
@@ -65,76 +66,133 @@ export class MenuComponent implements OnInit{
         this.activeChild = child
     }
 
-
+    sortMenusRecursive(menus: any[]): any[] {
+        menus.sort((a, b) => a.sort - b.sort);
+        for (const menu of menus) {
+            if (menu.childrens && menu.childrens.length > 0) {
+            menu.childrens = this.sortMenusRecursive(menu.childrens)
+            }
+        }
+        return menus
+    }
 
     menuItems: any[] = [
         {
             path: '',
-            name: 'Home',
-            icon: 'home',
-            childrens: []
+            label: 'Home',
+            icon: 'home'
         },
         {
-            name: 'System Management',
+            label: 'System Management',
             icon: 'settings',
             isOpen: false,
             childrens: [
                 {
                     label: 'User',
-                    name: 'users',
+                    path: 'users',
                     icon: 'account-circle'
                 },
                 {
                     label: 'Role',
-                    name: 'role',
+                    path: 'role',
                     icon: ''
                 },
                 {
-                    name: 'Menu',
+                    label: 'Menu',
                     icon: '',
                     path: 'menu'
                 },
                 {
-                    name: 'Department',
+                    label: 'Department',
                     path: 'department',
                     icon: 'team_dashboard'
                 }
             ]
         },
         {
-            name: 'Base Management',
+            label: 'Base Management',
             icon: 'dock_to_bottom',
             isOpen: false,
             childrens: [
                 {
-                    name: 'Tax Information',
+                    label: 'Tax Information',
                     icon: '',
                     path: 'tax-information'
                 },
                 {
-                    name: 'Action Log',
+                    label: 'Budget',
+                    path: 'budget',
+                    icon: ''
+                },
+                {
+                    label: 'Action Log',
                     icon: '',
                     path: 'action-record'
                 },
                 {
-                    name: 'Vendor',
+                    label: 'Vendor',
                     icon: '',
                     path: 'vendor'
                 },
                 {
-                    name: 'Location',
+                    label: 'Location',
                     path: 'location',
                     icon: 'location'
                 },
                 {
-                    name: 'Code Type',
+                    label: 'Code Type',
                     icon: '',
                     path: 'code-type'
                 }
             ]
         },
         {
-            name: 'Dashboard',
+            label: 'Asset Managemnt',
+            icon: 'save',
+            childrens: [
+                {
+                    label: 'Asset Type',
+                    icon: '',
+                    path: 'asset-type'
+                },
+                {
+                    label: 'Asset List',
+                    icon: '',
+                    path: 'asset-lists'
+                },
+                {
+                    label: 'Create Asset',
+                    icon: '',
+                    path: 'asset-create'
+                },
+                {
+                    label: 'Stock Take',
+                    icon: '',
+                    path: 'stock-takes'
+                },
+                {
+                    label: 'Asset List Report',
+                    icon: '',
+                    path: 'asset-list-all'
+                },
+                {
+                    label: 'Inventory Record',
+                    icon: '',
+                    path: 'inventory-record'
+                },
+                {
+                    label: 'Repair Record',
+                    icon: '',
+                    path: 'repair-records'
+                },
+                {
+                    label: 'Write Off Record',
+                    path: 'write-off-list'
+                }
+            ]
+        },
+        {
+            label: 'Dashboard',
             icon: 'dashboard',
             path: 'dashboard'
         }
