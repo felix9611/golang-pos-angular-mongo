@@ -1,19 +1,21 @@
-<div class="bg-white px-[2rem]">
+<div class="bg-white p-[1rem]">
     <div>
-        <div class="py-2 font-bold text-[2rem] pl-5">Point Of Sale</div>
+        <div class="py-2 font-bold text-[2rem] text-center">Point Of Sale</div>
         <div class="grid lg:grid-cols-2 gap-3">
             <!-- left -->
-            <div class="py-5">
-                <form nz-form class="grid grid-cols-2 p-2 gap-2">
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Product Code</div>
-                          <nz-form-control>
-                            <input nz-input type="text" name="productCode" [(ngModel)]="enterProductForm.productCode" (ngModelChange)="productCodeChanged($event)" />
-                          </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Location</div>
-                          <nz-form-control>
+             <section class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+                <div
+                    class="p-[0px_20px] overflow-y-auto [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px] max-[760px]:p-[20px_16px]"
+                >
+                    <div class="form-grid grid lg:grid-cols-2 gap-[0_12px]">
+                        <label>Product Code
+                            <input
+                            class="[font:inherit] h-[40px]"
+                            [(ngModel)]="enterProductForm.productCode"
+                            (ngModelChange)="productCodeChanged($event)"
+                            />
+                        </label>
+                        <label>Location
                             <app-filter-list-small
                                 class="w-[78%]"
                                 label="Location"
@@ -25,230 +27,305 @@
                                 [(singleValue)]="invoiceForm.locationId"
                                 (singleValueChange)="invoiceForm.locationId = $event; locationIdChanged($event)"
                             />
-                          </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Qty</div>
-                        <nz-form-control class="w-full">
-                            <nz-input-number [style.width.%]="100" name="qty" [(ngModel)]="enterProductForm.qty" (ngModelChange)="qtyChanged($event)"></nz-input-number>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Retail Price</div>
-                        <nz-form-control class="w-full">
-                            <nz-input-number [style.width.%]="100" name="retailPrice" [(ngModel)]="enterProductForm.retailPrice">
-                                <span nzInputPrefix>$</span>
-                            </nz-input-number>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item class="col-span-2">
-                        <div class="px-1 w-[105px] flex items-center">Discount</div>
-                        <nz-form-control class="w-full">
-                            <nz-input-number [style.width.%]="100" name="disscount" [(ngModel)]="enterProductForm.discount"></nz-input-number>
-                        </nz-form-control>
-                        <nz-form-control>
-                            <nz-select
-                                class="w-full h-full" 
-                                name="discountList" 
-                                (ngModelChange)="typeChanged($event)"
-                                [(ngModel)]="enterProductForm.discountType"  
-                                nzAllowClear  nzShowArrow
-                                nzPlaceHolder="$ / %">
-                                @for (option of discountList; track option) {
-                                    <nz-option [nzLabel]="option.type" [nzValue]="option.type"></nz-option>
-                                }
-                            </nz-select>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <div class="grid grid-cols-3 gap-3 col-span-full">
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Total Price</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="allTotalPrice" [(ngModel)]="enterProductForm.allTotalPrice">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Tax Rate</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="taxRateDisplay" [(ngModel)]="enterProductForm.taxRateDisplay" [disabled]="true">
-                                    <span nzInputAddonAfter>%</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">After Tax</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="taxAmount" [(ngModel)]="enterProductForm.taxAmount">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
+                        </label>
+                        <label>Qtys
+                            <div class="relative w-full">
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="qty"
+                                    [(ngModel)]="enterProductForm.qty"
+                                    step="1"
+                                    min="0"
+                                    (ngModelChange)="qtyChanged($event)"
+                                />
+                            </div>
+                        </label>
+                        <label>Retail Price
+                            <div class="relative w-full">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                    $
+                                </span>
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="qty"
+                                    [(ngModel)]="enterProductForm.retailPrice"
+                                    step="0.01"
+                                    min="0"
+                                    (ngModelChange)="qtyChanged($event)"
+                                />
+                            </div>
+                        </label>
                     </div>
-                </form>
-                <div (click)="addToList()" class="rounded-lg border-2 text-[#008dff] border-[#008dff] bg-[#90cdff] hover:bg-[#6bafe7] p-1 w-[100px] text-center ">
-                    Add
+                    <label>Discount
+                        <div class="form-grid grid grid-cols-3">
+                            <input
+                                type="number"
+                                class="col-span-2 h-[36px] left-6 w-full border rounded text-center"
+                                name="qty"
+                                [(ngModel)]="enterProductForm.discount"
+                                step="0.01"
+                                min="0"
+                            />
+                            <select 
+                                [(ngModel)]="enterProductForm.discountType" 
+                                class="[font:inherit] h-[36px]"
+                                (ngModelChange)="typeChanged($event)"
+                            >
+                                @for (option of discountList; track option) {
+                                    <option [ngValue]="option.type">{{ option.type }}</option>
+                                }
+                            </select>
+                        </div>
+                    </label>
+                    <div class="form-grid grid lg:grid-cols-3 gap-[0_12px]">
+                        <label>Total Price
+                            <div class="relative w-full">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                    $
+                                </span>
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="qty"
+                                    [(ngModel)]="enterProductForm.allTotalPrice"
+                                    step="0.01"
+                                    min="0"
+                                />
+                            </div>
+                        </label>
+                        <label>Total Price
+                            <div class="relative w-full">
+                                <span class="absolute right-[3rem] top-1/2 -translate-y-1/2">
+                                    %
+                                </span>
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="importRate"
+                                    [(ngModel)]="enterProductForm.taxRateDisplay"
+                                    disabled
+                                />
+                            </div>
+                        </label>
+                        <label>After Tax
+                            <div class="relative w-full">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                    $
+                                </span>
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="qty"
+                                    [(ngModel)]="enterProductForm.taxAmount"
+                                    step="0.01"
+                                    min="0"
+                                    disabled
+                                />
+                            </div>
+                        </label>
+                    </div>
+                    <div class="py-3">
+                        <div (click)="addToList()" class="rounded-lg border-2 text-[#008dff] border-[#008dff] bg-[#90cdff] hover:bg-[#6bafe7] p-1 w-[100px] text-center ">
+                            Add
+                        </div>
+                    </div>
+                    <div class="overflow-auto">
+                        <nz-table
+                            class="py-5"
+                            [nzData]="inputedProductList"
+                            #dataTable
+                            nzFrontPagination="false"
+                        >
+                            <thead>
+                                <tr>
+                                    <th>Product Code</th>
+                                    <th>Qty</th>
+                                    <th>Total Price</th>
+                                    <th>Discount</th>
+                                    <th>Discount Type</th>
+                                    <th>Tax Rate</th>
+                                    <th>After Tax</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (data of inputedProductList; track data; let i = $index) {
+                                    <tr>
+                                
+                                        <td>{{data.productCode}}</td>
+                                        <td>{{data.qty}}</td>
+                                        <td>${{data.price}}</td>
+                                        <td>{{data.discount}}</td>
+                                        <td>{{data.discountType}}</td>
+                                        <td>{{data.taxRate * 100 || 0}}%</td>
+                                        <td>${{data.taxAmount || 0}}</td>
+                                        <td class="text-center"><a (click)="removeItem(i)">X</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </nz-table>
+                    </div>
                 </div>
-                <nz-table
-                    class="py-5"
-                    [nzData]="inputedProductList"
-                    #dataTable
-                    nzFrontPagination="false"
-                >
-                    <thead>
-                        <tr>
-                            <th>Product Code</th>
-                            <th>Qty</th>
-                            <th>Total Price</th>
-                            <th>Discount</th>
-                            <th>Discount Type</th>
-                            <th>Tax Rate</th>
-                            <th>After Tax</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let data of inputedProductList; index as i;">
-                            <td>{{data.productCode}}</td>
-                            <td>{{data.qty}}</td>
-                            <td>${{data.price}}</td>
-                            <td>{{data.discount}}</td>
-                            <td>{{data.discountType}}</td>
-                            <td>{{data.taxRate * 100 || 0}}%</td>
-                            <td>${{data.taxAmount || 0}}</td>
-                            <td class="text-center"><a (click)="removeItem(i)">X</a></td>
-                        </tr>
-                    </tbody>
-                </nz-table>
-            </div>
+             </section>
+
 
             <!-- right-->
-            <div>
-                
-                <div class="py-3 grid grid-cols-2 gap-2">
-                    <div>
-                        <input class="h-full" nz-input type="text" name="memberSearch" placeholder="member search" [(ngModel)]="memberSearch" />
+            <section class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+                <div
+                    class="p-[0px_20px] overflow-y-auto [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px] max-[760px]:p-[20px_16px]"
+                >
+                    <div class="form-grid grid lg:grid-cols-4 gap-[0_12px]">
+                        <label class="lg:col-span-3">
+                            <input
+                                class="[font:inherit] h-[36px]"
+                                [(ngModel)]="memberSearch"
+                                placeholder="Member Search"
+                            />
+                        </label>
+                        <div (click)="findMmebers()" class="h-[36px] rounded-lg border-2 text-[#008dff] border-[#008dff] bg-[#90cdff] hover:bg-[#6bafe7] p-1 text-center ">
+                            Search
+                        </div>
                     </div>
-                    <div (click)="findMmebers()" class="rounded-lg border-2 text-[#008dff] border-[#008dff] bg-[#90cdff] hover:bg-[#6bafe7] p-1 w-[100px] text-center ">
-                        Search
+                    <div class="overflow-auto">
+                        <div class="py-3">
+                            <nz-table
+                                [nzData]="memberLists"
+                                #dataTable
+                                nzFrontPagination="false"
+                            >
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let data of memberLists; index as i;">
+                                        <td (click)="fillMemberInfo(data)">{{data.memberCode}}</td>
+                                        <td (click)="fillMemberInfo(data)">{{data.name}}</td>
+                                        <td (click)="fillMemberInfo(data)">{{data.phone}}</td>
+                                        <td (click)="fillMemberInfo(data)">{{data.email}}</td>
+                                    </tr>
+                                </tbody>
+                            </nz-table>
+                        </div>
+                    </div>
+                    <div class="form-grid grid lg:grid-cols-2 gap-[0_12px]">
+                        <label>Member No.
+                            <input
+                            class="[font:inherit] h-[36px]"
+                            [(ngModel)]="memberForm.memberCode"
+                            disabled
+                            />
+                        </label>
+                        <label>Name
+                            <input
+                            class="[font:inherit] h-[36px]"
+                            [(ngModel)]="memberForm.name"
+                            disabled
+                            />
+                        </label>
+                        <label>Phone
+                            <input
+                            class="[font:inherit] h-[36px]"
+                            [(ngModel)]="memberForm.phone"
+                            disabled
+                            />
+                        </label>
+                        <label>Email
+                            <input
+                            class="[font:inherit] h-[36px]"
+                            [(ngModel)]="memberForm.email"
+                            disabled
+                            />
+                        </label>
+                        <label>Total
+                            <div class="relative w-full">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                    $
+                                </span>
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="qty"
+                                    [(ngModel)]="orgTotal"
+                                />
+                            </div>
+                        </label>
+                        <label>After Tax
+                            <div class="relative w-full">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                    $
+                                </span>
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="qty"
+                                    [(ngModel)]="orgTotalAfterTax"
+                                />
+                            </div>
+                        </label>
+                        <label class="lg:col-span-2">Discount
+                            <div class="form-grid grid grid-cols-3">
+                                <input
+                                    type="number"
+                                    class="col-span-2 h-[36px] left-6 w-full border rounded text-center"
+                                    name="invoiceFormdiscount"
+                                    [(ngModel)]="invoiceForm.discount"
+                                    step="0.01"
+                                    min="0"
+                                />
+                                <select 
+                                    [(ngModel)]="invoiceForm.discountType" 
+                                    class="[font:inherit] h-[36px]"
+                                    (ngModelChange)="totalTypeChnage($event)"
+                                >
+                                    @for (option of discountList; track option) {
+                                        <option [ngValue]="option.type">{{ option.type }}</option>
+                                    }
+                                </select>
+                            </div>
+                        </label>
+                        <label>Total
+                            <div class="relative w-full">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                    $
+                                </span>
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="finaltotalAmount"
+                                    [(ngModel)]="invoiceForm.totalAmount"
+                                />
+                            </div>
+                        </label>
+                        <label>After Tax
+                            <div class="relative w-full">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                    $
+                                </span>
+                                <input
+                                    type="number"
+                                    class="h-[36px] left-6 w-full border rounded text-center"
+                                    name="finaltaxTotal"
+                                    [(ngModel)]="invoiceForm.taxTotal"
+                                />
+                            </div>
+                        </label>
+                        <div class="py-3">
+                            <div 
+                                (click)="openPaymentDialg()" 
+                                class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
+                                    Payment
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="py-3">
-                    <nz-table
-                        [nzData]="memberLists"
-                        #dataTable
-                        nzFrontPagination="false"
-                    >
-                        <thead>
-                            <tr>
-                                <th>No</th>
-                                <th>Name</th>
-                                <th>Phone</th>
-                                <th>Email</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let data of memberLists; index as i;">
-                                <td (click)="fillMemberInfo(data)">{{data.memberCode}}</td>
-                                <td (click)="fillMemberInfo(data)">{{data.name}}</td>
-                                <td (click)="fillMemberInfo(data)">{{data.phone}}</td>
-                                <td (click)="fillMemberInfo(data)">{{data.email}}</td>
-                            </tr>
-                        </tbody>
-                    </nz-table>
-                </div>
-                <div class="py-3">
-                    <form nz-form class="grid grid-cols-2 p-2 gap-2">
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">No.</div>
-                              <nz-form-control>
-                                <input nz-input type="text" name="memberCode" [(ngModel)]="memberForm.memberCode" [disabled]="true"/>
-                              </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Name</div>
-                              <nz-form-control>
-                                <input nz-input type="text" name="name" [(ngModel)]="memberForm.name" [disabled]="true"/>
-                              </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Phone</div>
-                              <nz-form-control>
-                                <input nz-input type="text" name="phone" [(ngModel)]="memberForm.phone" [disabled]="true"/>
-                              </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Email</div>
-                              <nz-form-control>
-                                <input nz-input type="text" name="email" [(ngModel)]="memberForm.email" [disabled]="true"/>
-                              </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Total</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="orgTotal" [(ngModel)]="orgTotal">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">After Tax</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="orgTotalAfterTax" [(ngModel)]="orgTotalAfterTax">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
-                    </form>
-                </div>
-                <form nz-form class="">
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Discount</div>
-                        <nz-form-control class="w-full">
-                            <nz-input-number [style.width.%]="100" name="disscount" [(ngModel)]="invoiceForm.discount"></nz-input-number>
-                        </nz-form-control>
-                        <nz-form-control>
-                            <nz-select
-                                class="w-full h-full" 
-                                name="discountFull" 
-                                (ngModelChange)="totalTypeChnage($event)"
-                                [(ngModel)]="invoiceForm.discountType"  
-                                nzAllowClear  nzShowArrow
-                                nzPlaceHolder="$ / %">
-                                @for (option of discountList; track option) {
-                                    <nz-option [nzLabel]="option.type" [nzValue]="option.type"></nz-option>
-                                }
-                            </nz-select>
-                        </nz-form-control>
-                    </nz-form-item>
-                </form>
-                <form nz-form class="grid grid-cols-2 p-2 gap-2">
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Total</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="orgTotal" [(ngModel)]="invoiceForm.totalAmount">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">After Tax</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="orgTotalAfterTax" [(ngModel)]="invoiceForm.taxTotal">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                    </nz-form-item>
-                </form>
-                <div class="py-5">
-                    <div 
-                        (click)="openPaymentDialg()" 
-                        class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
-                            Payment
-                    </div>
-                </div>
-            </div>
+             </section>
         </div>
         <!-- Dialog-->
         <nz-modal
@@ -259,88 +336,119 @@
             (nzOnOk)="submitPOSale()"
         >
             <ng-container *nzModalContent>
-                <form nz-form>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Total Amount</div>
-                        <nz-form-control class="w-full">
-                            <nz-input-number [style.width.%]="100" name="taxTotal" [(ngModel)]="invoiceForm.taxTotal">
-                                <span nzInputPrefix>$</span>
-                            </nz-input-number>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <div class="font-bold text-[1.4rem]">
-                        Payment Method
-                    </div>
-                    <div class="grid grid-cols-3 gap-3 py-3">
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Amount</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="amountPay" [(ngModel)]="paymentForm.amount">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Method</div>
-                              <nz-form-control>
-                                <nz-select
-                                    class="w-full h-full" 
-                                    name="locationId" 
-                                    [(ngModel)]="paymentForm.method"  
-                                    nzAllowClear  nzShowArrow>
-                                    @for (option of payMethodCategory; track option) {
-                                        <nz-option [nzLabel]="option.key" [nzValue]="option.key"></nz-option>
-                                    }
-                                </nz-select>
-                              </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div (click)="addPaymentList()" class="rounded-lg border-2 text-[#008dff] border-[#008dff] bg-[#90cdff] hover:bg-[#6bafe7] p-1 w-[100px] text-center ">
-                                Add
-                            </div>
-                        </nz-form-item>
-                    </div>
-                    <nz-table
-                        [nzData]="inputedPaymentList"
-                        #dataTable
-                        nzFrontPagination="false"
+                <section
+                        class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]"
+                >
+                    <div
+                        class="overflow-y-auto [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px]"
                     >
-                        <thead>
-                            <tr>
-                                <th>Amount</th>
-                                <th>Method</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let data of inputedPaymentList; index as i;">
-                                <td>{{data.amount}}</td>
-                                <td>${{data.method}}</td>
-                                <td class="text-center"><a (click)="removePayItem(i, data)">X</a></td>
-                            </tr>
-                        </tbody>
-                    </nz-table>
-                    <div class="grid grid-cols-2 gap-3 py-3">
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Balance</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="balance" [(ngModel)]="paymentForm.balance">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
-                        <nz-form-item>
-                            <div class="px-1 w-[105px] flex items-center">Find Redemption</div>
-                            <nz-form-control class="w-full">
-                                <nz-input-number [style.width.%]="100" name="findRedemption" [(ngModel)]="paymentForm.findRedemption">
-                                    <span nzInputPrefix>$</span>
-                                </nz-input-number>
-                            </nz-form-control>
-                        </nz-form-item>
+                        <div class="form-grid grid lg:grid-cols-3 gap-[0_12px]">
+                            <label class="lg:col-span-3">Total Amount
+                                <div class="relative w-full">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                        $
+                                    </span>
+                                    <input
+                                        type="number"
+                                        class="h-[36px] left-6 w-full border rounded text-center"
+                                        name="finaltaxTotal"
+                                        [(ngModel)]="invoiceForm.taxTotal"
+                                    />
+                                </div>
+                            </label>
+                            <div class="text-center lg:col-span-3 font-bold text-[1.4rem]">
+                                Payment Method
+                            </div>
+                            <label>Amount
+                                <div class="relative w-full">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                        $
+                                    </span>
+                                    <input
+                                        type="number"
+                                        class="h-[36px] left-6 w-full border rounded text-center"
+                                        name="paymentFormamount"
+                                        [(ngModel)]="paymentForm.amount"
+                                        step="0.01"
+                                        min="0"
+                                    />
+                                </div>
+                            </label>
+                            <label>Method
+                                <div class="form-grid">
+                                    <select 
+                                        [(ngModel)]="paymentForm.method" 
+                                        class="[font:inherit] h-[36px]"
+                                    >
+                                        @for (option of payMethodCategory; track option) {
+                                            <option [ngValue]="option.key">{{ option.key }}</option>
+                                        }
+                                    </select>
+                                </div>
+                            </label>
+                            <div class="inset-x-0 bottom-0">Confirmed Payment Finished Firstly
+                                <div (click)="addPaymentList()" class="h-[36px] rounded-lg border-2 text-[#008dff] border-[#008dff] bg-[#90cdff] hover:bg-[#6bafe7] p-1 text-center ">
+                                    Add
+                                </div>  
+                            </div>
+                            <div class="py-3 lg:col-span-3 overflow-auto">
+                                 <nz-table
+                                    [nzData]="inputedPaymentList"
+                                    #dataTable
+                                    nzFrontPagination="false"
+                                >
+                                    <thead>
+                                        <tr>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let data of inputedPaymentList; index as i;">
+                                            <td>{{data.amount}}</td>
+                                            <td>${{data.method}}</td>
+                                            <td class="text-center"><a (click)="removePayItem(i, data)">X</a></td>
+                                        </tr>
+                                    </tbody>
+                                </nz-table>
+                            </div>
+                        </div>
+                        <div class="form-grid grid lg:grid-cols-2 gap-[0_12px]">
+                            <label>Balance
+                                <div class="relative w-full">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                        $
+                                    </span>
+                                    <input
+                                        type="balance"
+                                        class="h-[36px] left-6 w-full border rounded text-center"
+                                        name="paymentFormamount"
+                                        [(ngModel)]="paymentForm.balance"
+                                        step="0.01"
+                                        min="0"
+                                    />
+                                </div>
+                            </label>
+                            <label>Find Redemption
+                                <div class="relative w-full">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                                        $
+                                    </span>
+                                    <input
+                                        type="number"
+                                        class="h-[36px] left-6 w-full border rounded text-center"
+                                        name="paymentFormamount"
+                                        [(ngModel)]="paymentForm.findRedemption"
+                                        step="0.01"
+                                        min="0"
+                                    />
+                                </div>
+                            </label>
+                        </div>
                     </div>
-                </form>
+                </section>
             </ng-container>
-
         </nz-modal>
     </div>
 </div>
