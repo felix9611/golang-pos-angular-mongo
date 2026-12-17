@@ -1,159 +1,192 @@
 <div class="bg-white p-[1rem]">
-    <div>
-        @if (userRightInside.write) {
-        <div class="flex py-3 gap-5">
-            <div class="text-[2rem] hover:text-[#ff9200] px-3" (click)="backToList()">
-                <mat-icon cl aria-hidden="false" fontIcon="chevron_left"></mat-icon>
-            </div>
-            <div class="text-center text-[2rem] font-bold">
-                Stock Detail Form (
-                    @if (editForm.status === 2) {
-                        Finished
-                    }@else if (editForm.status === 1) {
-                        Active
-                    }@else {
-                        Cancel
-                    }
-                )
-            </div>
-        </div>
-        <form nz-form class="grid lg:grid-cols-4 p-2 gap-2">
-            <nz-form-item>
-                <div class="px-1 w-[90px] flex items-center">Action Name</div>
-                <nz-form-control>
-                    <input class="w-[100%]" nz-input type="text" name="actionName" [(ngModel)]="editForm.actionName" [disabled]="editForm.status !== 1" />
-                  </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[60px] flex items-center">Location</div>
-                <nz-form-control [nzSpan]="14">
-                    <app-filter-list-small
-                        label="Location"
-                        [apiUrl]="'/base/location/filter/list'"
-                        [requestBody]="placeSearchForm"
-                        [postApi]="loadPlaceLists"
-                        [multiple]="false"
-                        [searchDataKey]="['placeCode', 'placeName']"
-                        [(singleValue)]="editForm.actionPlaceId"
-                        (singleValueChange)="editForm.actionPlaceId"
-                        [disabled]="editForm.status !== 1"
-                    />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Created At</div>
-                <nz-form-control>
-                  <nz-date-picker
-                        class="w-[100%]"
-                        name="createdTime"
-                        nzShowTime
-                        nzFormat="yyyy-MM-dd HH:mm:ss"
-                        [(ngModel)]="editForm.createdTime"
-                        disabled
-                    >
-                    </nz-date-picker>
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[90px] flex items-center">Created By</div>
-                <nz-form-control>
-                    <input class="w-[100%]" nz-input type="text" name="createBy" [(ngModel)]="editForm.createBy" disabled />
-                  </nz-form-control>
-            </nz-form-item>
-            <nz-form-item class="lg:col-span-4">
-                <div class="px-1 w-[90px] flex items-center">Remark</div>
-                <nz-form-control>
-                    <textarea nz-input id="remark" name="remark" [(ngModel)]="editForm.remark" [disabled]="editForm.status !== 1"></textarea>
-                  </nz-form-control>
-            </nz-form-item>
-        </form>
-        <div class="flex justify-start">
-            <div
-                (click)="updateForm()"
-                class="rounded-lg border-2 text-[#32c244] border-[#32c244] bg-[#a2ff80] hover:bg-[#91e274] p-1 w-[100px] text-center "
-            >
-                Update Form
-            </div>
-        </div>
-        <div class="grid lg:grid-cols-4 py-5">
-            <div *ngIf="editForm.status === 1">
-                <form nz-form class="p-2 gap-2">
-                    <nz-form-item>
-                        <div class="px-1 w-[90px] flex items-center">Product Code</div>
-                        <nz-form-control>
-                            <input class="w-[100%]" nz-input type="text" name="assetCode" [(ngModel)]="itemForm.productCode" (ngModelChange)="assetCodeChanged($event)"/>
-                          </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[90px] flex items-center">Product Name</div>
-                        <nz-form-control>
-                            <input class="w-[100%]" nz-input type="text" name="assetName" [(ngModel)]="itemForm.productName" disabled />
-                          </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[90px] flex items-center">Status</div>
-                        <nz-form-control>
-                            <input class="w-[100%]" nz-input type="text" name="status" [(ngModel)]="itemForm.status" disabled/>
-                          </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Recorded Qtys</div>
-                        <nz-form-control class="w-full">
-                            <nz-input-number [style.width.%]="100" name="orgQty" [(ngModel)]="itemForm.orgQty" [disabled]="true"></nz-input-number>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Qtys</div>
-                        <nz-form-control class="w-full">
-                            <nz-input-number [style.width.%]="100" name="checkQty" [(ngModel)]="itemForm.checkQty"></nz-input-number>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item class="lg:col-span-4">
-                        <div class="px-1 w-[90px] flex items-center">Remark</div>
-                        <nz-form-control>
-                            <textarea nz-input id="remark" name="remark" [(ngModel)]="itemForm.remark"></textarea>
-                          </nz-form-control>
-                    </nz-form-item>
-                </form>
-                <div class="flex justify-start">
-                    <div
-                        (click)="submitItem()"
-                        class="rounded-lg border-2 text-[#32c244] border-[#32c244] bg-[#a2ff80] hover:bg-[#91e274] p-1 w-[100px] text-center "
-                    >
-                        Add
+    @if (userRightInside.read) {
+        <div>
+            <div class="flex gap-5 py-2 text-[1rem]">
+                <div class="flex hover:text-[#ff9200]"  (click)="backToList()">
+                    <div>
+                        <mat-icon cl aria-hidden="false" fontIcon="chevron_left"></mat-icon>
                     </div>
+                    <span class="py-[0.1rem] text-justify text-center">Return To Stock Take List</span>
                 </div>
             </div>
-            <div [class]="`lg:col-span-${editForm.status === 1 ? '3' : '4'}`">
-                <nz-table
-                    class="px-2"
-                    [nzData]="editForm.stockTakeItems"
-                    #dataTable
-                    nzFrontPagination="false"
+            <section
+                class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+                <div class="text-center text-[1.5rem] font-bold">
+                    Stock Detail Form (
+                    @if (editForm.status === 2) {
+                        Finish
+                    } @else if (editForm.status === 1) {
+                        Active
+                    } @else if (editForm.status === 0) {
+                        Cancel
+                    })
+                </div>
+                <div
+                    class="p-[0px_20px] overflow-y-auto [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px] max-[760px]:p-[20px_16px]"
                 >
-                    <thead>
-                        <tr>
-                            <th>Product Code</th>
-                            <th>Product Name</th>
-                            <th>Qtys</th>
-                            <th>Status</th>
-                            <th>Check Time</th>
-                            <th>Remark</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let data of editForm.stockTakeItems">
-                            <td>{{data.productCode}}</td>
-                            <td>{{data.product.productName}}</td>
-                            <td>{{data.qty}}</td>
-                            <td>{{data.status}}</td>
-                            <td>{{ dateFormat(data.checkTime) }}</td>
-                            <td>{{ data.remark }}</td>
-                        </tr>
-                    </tbody>
-                </nz-table>
-            </div>
+                    <div class="form-grid grid lg:grid-cols-4 gap-[0_12px]">
+                        <label>Action Name 
+                            <input
+                                class="[font:inherit]"
+                                [(ngModel)]="editForm.actionName"
+                                placeholder="Staff Number"
+                                [disabled]="editForm.status !== 1"
+                            />
+                        </label>
+                        <label>Action Location
+                            <app-filter-list-api
+                                label="Location"
+                                [apiUrl]="'/base/location/filter/list'"
+                                [requestBody]="placeSearchForm"
+                                [postApi]="loadPlaceLists"
+                                [multiple]="false"
+                                [searchDataKey]="['placeCode', 'placeName']"
+                                [(singleValue)]="editForm.actionPlaceId"
+                                (singleValueChange)="editForm.actionPlaceId"
+                                [disabled]="editForm.status !== 1"
+                            />
+                        </label>
+                        <label>Created At
+                            <input
+                                class="[font:inherit]"
+                                type="date"
+                                [(ngModel)]="editForm.createdTime" 
+                                disabled
+                            />
+                        </label>
+                        <label>Created By
+                            <input
+                                class="[font:inherit]"
+                                [(ngModel)]="editForm.createBy"
+                                placeholder="Staff Number"
+                                disabled
+                            />
+                        </label>
+                    </div>
+                    <label>Remark
+                        <textarea
+                            class="[font:inherit]"
+                            [(ngModel)]="editForm.remark"
+                            rows="2"
+                            placeholder="Additional details..."
+                        ></textarea>
+                    </label>
+                    <div class="flex justify-start py-4">
+                        <div
+                            (click)="updateForm()"
+                            class="rounded-lg border-2 text-[#32c244] border-[#32c244] bg-[#a2ff80] hover:bg-[#91e274] p-1 w-[100px] text-center "
+                        >
+                            Update Form
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+                <div class="py-2 overflow-auto">
+                    <div class="grid lg:grid-cols-4 py-5">
+                        @if (editForm.status === 1) {
+                            <div class="form-grid gap-[0_12px] px-5">
+                                <label>Product Code
+                                    <input
+                                        class="[font:inherit] h-[36px]"
+                                        [(ngModel)]="itemForm.productCode"
+                                        placeholder="Asset Code"
+                                        (ngModelChange)="assetCodeChanged($event)"
+                                    />
+                                </label>
+                                <label>Product Name
+                                    <input
+                                        class="[font:inherit] h-[36px]"
+                                        [(ngModel)]="itemForm.productName"
+                                        placeholder="Product Name"
+                                        disabled
+                                    />
+                                </label>
+                                <label>Status
+                                    <input
+                                        class="[font:inherit] h-[36px]"
+                                        [(ngModel)]="itemForm.status"
+                                        placeholder="Status"
+                                        disabled
+                                    />
+                                </label>
+                                <label>Recorded Qtys
+                                    <div class="relative w-full">
+                                        <input
+                                            type="number"
+                                            class="h-[36px] left-6 w-full border rounded text-center"
+                                            name="orgQty"
+                                            [(ngModel)]="itemForm.orgQty"
+                                            step="1"
+                                            min="0"
+                                        />
+                                    </div>
+                                </label>
+                                <label>Qtys
+                                    <div class="relative w-full">
+                                        <input
+                                            type="number"
+                                            class="h-[36px] left-6 w-full border rounded text-center"
+                                            name="checkQty"
+                                            [(ngModel)]="itemForm.checkQty"
+                                            step="1"
+                                            min="0"
+                                        />
+                                    </div>
+                                </label>
+                                <label>Remark
+                                    <input
+                                        class="[font:inherit] h-[36px]"
+                                        [(ngModel)]="itemForm.remark"
+                                        placeholder="Remark"
+                                    />
+                                </label>
+                                <div class="flex justify-start py-3">
+                                    <div
+                                        (click)="submitItem()"
+                                        class="rounded-lg border-2 text-[#32c244] border-[#32c244] bg-[#a2ff80] hover:bg-[#91e274] p-1 w-[100px] text-center "
+                                    >
+                                        Add
+                                    </div>
+                                </div>
+                            </div>
+                            <div [class]="`lg:col-span-${editForm.status === 1 ? '3' : '4'} py-2`">
+                                <div class="py-2 overflow-auto">
+                                    <nz-table
+                                        class="px-2"
+                                        [nzData]="editForm.stockTakeItems"
+                                        #dataTable
+                                        nzFrontPagination="false"
+                                    >
+                                        <thead>
+                                            <tr>
+                                                <th>Product Code</th>
+                                                <th>Product Name</th>
+                                                <th>Qtys</th>
+                                                <th>Status</th>
+                                                <th>Check Time</th>
+                                                <th>Remark</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (data of editForm.stockTakeItems; track data) {
+                                                <tr>
+                                                    <td>{{data.productCode}}</td>
+                                                    <td>{{data.product.productName}}</td>
+                                                    <td>{{data.qty}}</td>
+                                                    <td>{{data.status}}</td>
+                                                    <td>{{ dateFormat(data.checkTime) }}</td>
+                                                    <td>{{ data.remark }}</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </nz-table>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
         </div>
     }
-    </div>
 </div>
