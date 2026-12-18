@@ -83,6 +83,7 @@ func main() {
 	controllers.RegisterReturnInvoiceRoutes(api, authServiceMiddleware)
 	controllers.RegisterQueryRoutes(api, authServiceMiddleware)
 	controllers.RegisterTaskBoardsRoutes(api, authServiceMiddleware)
+	controllers.RegisterBlacklistRoutes(api, authServiceMiddleware)
 
 	router.Run(":6600")
 }
