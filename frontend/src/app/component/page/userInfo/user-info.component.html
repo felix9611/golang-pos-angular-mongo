@@ -1,4 +1,4 @@
-<div class="bg-white p-[6rem] ">
+<div class="bg-white p-[2rem]">
     <div class="grid lg:grid-cols-2">
         <div>
             <form nz-form>
@@ -22,11 +22,9 @@
                             </nz-upload>
                             <img class="w-[128px]" [src]="avatarUrl" />
                             <div class="w-[100px] flex items-center justify-center">
-                                @if (avatarUrl){
-                                    <div (click)="handleUpdateAvatar()" class="hover:bg-[#71CAD8] bg-[#7FEFFF] border-1 border-[#71CAD8] text-[#4F909A] text-center p-1 rounded-lg">
-                                        Confirm Update
-                                    </div>
-                                }
+                                <div *ngIf="avatarUrl" (click)="handleUpdateAvatar()" class="hover:bg-[#71CAD8] bg-[#7FEFFF] border-1 border-[#71CAD8] text-[#4F909A] text-center p-1 rounded-lg">
+                                    Confirm Update
+                                </div>
                             </div>
                         </div>
                     </nz-form-control>
@@ -38,15 +36,15 @@
                     </nz-form-control>
                 </nz-form-item>
                 <nz-form-item>
-                    <nz-form-label class="font-bold" nzFor="username">Manager</nz-form-label>
-                    <nz-form-control [nzSpan]="14">
-                        {{ userInfo.manager? 'Yes' : 'No' }}
-                    </nz-form-control>
-                </nz-form-item>
-                <nz-form-item>
                     <nz-form-label class="font-bold" nzFor="username">Super Admin</nz-form-label>
                     <nz-form-control [nzSpan]="14">
                         {{ userInfo.superAdmin? 'Yes' : 'No' }}
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label class="font-bold" nzFor="username">Manager</nz-form-label>
+                    <nz-form-control [nzSpan]="14">
+                        {{ userInfo.manager? 'Yes' : 'No' }}
                     </nz-form-control>
                 </nz-form-item>
                 <nz-form-item>
@@ -160,7 +158,7 @@
                 </ng-container>
             </nz-modal>
         </div>
-        <div>
+        <div class="overflow-auto">
             <nz-table
                 [nzData]="userInfo.loginRecords"
                 #dataTable
@@ -174,7 +172,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                     @for (data of userInfo.loginRecords; track data._id) {
+                    @for (data of userInfo.loginRecords; track data) {
                         <tr>
                             <td>{{ data.ipAddress }}</td>
                             <td>{{ data.loginStatus }}</td>

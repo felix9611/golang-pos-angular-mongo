@@ -59,10 +59,11 @@ type ReturnInvoiceDetail struct {
 	RefundMethod     string             `json:"refundMethod" bson:"refundMethod"`
 	ReturnToVendor   bool               `json:"returnToVendor" bson:"returnToVendor"`
 	Invoice          models.Invoice     `json:"invoice" bson:"invoice"`
-	//	Member           models.MemberLists `json:"member" bson:"member"`
-	Location  models.Locations `json:"location" bson:"location"`
-	CreatedAt string           `json:"createdAt" bson:"createdAt"`
-	UpdatedAt string           `json:"updatedAt" bson:"updatedAt"`
+	Member           models.MemberLists `json:"member" bson:"member"`
+	Location         models.Locations   `json:"location" bson:"location"`
+	MemberObjectId   primitive.ObjectID `json:"memberObjectId" bson:"memberObjectId"`
+	CreatedAt        string             `json:"createdAt" bson:"createdAt"`
+	UpdatedAt        string             `json:"updatedAt" bson:"updatedAt"`
 }
 
 type ReturnInvoiceDetailResponse struct {
@@ -80,6 +81,7 @@ type ReturnInvoiceDetailResponse struct {
 	RefundMethod     string                    `json:"refundMethod" bson:"refundMethod"`
 	ReturnToVendor   bool                      `json:"returnToVendor" bson:"returnToVendor"`
 	Invoice          models.Invoice            `json:"invoice" bson:"invoice"`
+	MemberObjectId   primitive.ObjectID        `json:"memberObjectId" bson:"memberObjectId"`
 	Member           models.MemberLists        `json:"member" bson:"member"`
 	CreatedAt        string                    `json:"createAt"`
 	ReturnItems      []ReturnInvoiceItemDetail `json:"returnItems" bson:"returnItems"`

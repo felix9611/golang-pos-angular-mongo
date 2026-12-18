@@ -3,21 +3,21 @@
         Inventory Record
     </div>
     <div class="p-1  lg:p-6">
-        <div class="flex gap-2 py-5">
-            <div class="w-[400px]">
+        <div class="grid lg:grid-cols-10 gap-2 py-5">
+            <div class="lg:col-span-3">
                 <nz-range-picker
                     nzSize="large"
-                    class="h-full"
+                    class="h-full w-full"
                     name="date"
                     [nzShowTime]="{ nzFormat: 'HH:mm' }"
                     nzFormat="yyyy-MM-dd HH:mm"
                     [(ngModel)]="searchForm.dateRange"
                 ></nz-range-picker>
             </div>
-            <div (click)="loadInventoryRecordLists()" class="w-[100px]  border-1 border-[#54A4FF] hover:bg-[#2E7FDB] text-center px-1 py-2 rounded-lg">
+            <div (click)="loadInventoryRecordLists()" class="border-1 border-[#54A4FF] hover:bg-[#2E7FDB] text-center px-1 py-2 rounded-lg">
                 Search
             </div>
-            <div class="w-[150px] bg-[#ffac69] hover:bg-[#f0944a] text-white text-center px-1 py-2 rounded-lg">
+            <div class="lg:col-span-2 bg-[#ffac69] hover:bg-[#f0944a] text-white text-center px-1 py-2 rounded-lg">
                 <app-download-excel-data 
                     [dataFieldList]="dbFieldList"
                     buttonLabel="Download Excel Data"
@@ -29,39 +29,43 @@
                 />
             </div>
         </div>
-        <nz-table
-            [nzData]="dataLists"
-            #dataTable
-            nzFrontPagination="false"
-        >
-            <thead>
-                <tr>
-                    <th>Product Code</th>
-                    <th>Product Name</th>
-                    <th>Location From Name</th>
-                    <th>Location To Name</th>
-                    <th>Qty</th>
-                    <th>Created At</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let data of dataTable.data">
-                    <td>{{ data.product.productCode }}</td>
-                    <td>{{ data.product.productName }}</td>
-                    <td>{{ (data.locFromData && data.locFromData.placeName) ?? '' }}</td>
-                    <td>{{ (data.locToData && data.locToData.placeName) ?? '' }}</td>
-                    <td>{{ data.qty }}</td>
-                    <td>{{ dateFormat(data.createdAt) }}</td>
-                </tr>
-            </tbody>
-        </nz-table>
-        <nz-pagination 
-            [nzPageIndex]="searchForm.page" 
-            [nzTotal]="totals" 
-            nzShowSizeChanger 
-            [nzPageSize]="searchForm.limit"
-            (nzPageIndexChange)="searchForm.page = $event; loadInventoryRecordLists()"
-            (nzPageSizeChange)="searchForm.limit = $event; loadInventoryRecordLists()"
-        ></nz-pagination>
+        <div class="py-2 overflow-auto">
+            <nz-table
+                [nzData]="dataLists"
+                #dataTable
+                nzFrontPagination="false"
+            >
+                <thead>
+                    <tr>
+                        <th>Product Code</th>
+                        <th>Product Name</th>
+                        <th>Location From Name</th>
+                        <th>Location To Name</th>
+                        <th>Qty</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (data of dataTable.data; track data) {
+                        <tr>
+                            <td>{{ data.product.productCode }}</td>
+                            <td>{{ data.product.productName }}</td>
+                            <td>{{ (data.locFromData && data.locFromData.placeName) ?? '' }}</td>
+                            <td>{{ (data.locToData && data.locToData.placeName) ?? '' }}</td>
+                            <td>{{ data.qty }}</td>
+                            <td>{{ dateFormat(data.createdAt) }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </nz-table>
+            <nz-pagination 
+                [nzPageIndex]="searchForm.page" 
+                [nzTotal]="totals" 
+                nzShowSizeChanger 
+                [nzPageSize]="searchForm.limit"
+                (nzPageIndexChange)="searchForm.page = $event; loadInventoryRecordLists()"
+                (nzPageSizeChange)="searchForm.limit = $event; loadInventoryRecordLists()"
+            ></nz-pagination>
+        </div>
     </div>
 </div>

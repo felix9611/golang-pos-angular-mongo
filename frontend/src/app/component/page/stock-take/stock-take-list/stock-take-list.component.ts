@@ -18,7 +18,7 @@ import { StockTakeForm } from './interface'
 import { findMenuItem } from '../../../tool-function'
 import { UserStoreService } from '../../../../../state/user.service'
 import { Subscription } from 'rxjs'
-import { ListOption } from '../../../components/filter-list/filter-list.component'
+import { FilterListApi, ListOption } from '../../../components/filter-list/filter-list.component'
 import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
 
 @Component({
@@ -35,7 +35,8 @@ import { FilterListApiSmall } from '../../../components/filter-list-small/filter
         NzInputModule, 
         NzPaginationModule, 
         FormsModule,
-        FilterListApiSmall
+        FilterListApiSmall,
+        FilterListApi
     ],
     templateUrl: './stock-take-list.component.html',
     styleUrl: './stock-take-list.component.css',

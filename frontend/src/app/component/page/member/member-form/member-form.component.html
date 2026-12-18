@@ -1,96 +1,126 @@
 <div class="bg-white p-[1rem]">
     <div>
-      <div class="flex py-3 gap-5">
-          <div class="text-[2rem] hover:text-[#ff9200] px-3" (click)="backToList()">
-              <mat-icon cl aria-hidden="false" fontIcon="chevron_left"></mat-icon>
+      <div class="flex gap-5 py-2 text-[1rem]">
+        <div class="flex hover:text-[#ff9200]"  (click)="backToList()">
+          <div>
+            <mat-icon cl aria-hidden="false" fontIcon="chevron_left"></mat-icon>
           </div>
-          <div class="text-center text-[2rem] font-bold">Member Form</div>
+          <span class="py-[0.1rem] text-justify text-center">Return To Stock Take List</span>
+        </div>
       </div>
+      <section class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+        <div class="text-center text-[1.5rem] font-bold">
+          Member Form
+        </div>
+        <div
+          class="p-[0px_20px] overflow-y-auto [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px] max-[760px]:p-[20px_16px]"
+        >
+          <div class="form-grid grid lg:grid-cols-4 gap-[0_12px]">
+            <label>Member Number
+              <input
+                class="[font:inherit] h-[36px]"
+                [(ngModel)]="editForm.memberCode"
+                placeholder="Member Number"
+                [disabled]="editForm.status !== 1"
+              />
+            </label>
+            <label class="lg:col-span-3">Member Name
+              <input
+                class="[font:inherit] h-[36px]"
+                [(ngModel)]="editForm.name"
+                placeholder="Member Name"
+              />
+            </label>
+            <label class="lg:col-span-4">Address
+              <textarea
+                class="[font:inherit]"
+                [(ngModel)]="editForm.address"
+                rows="2"
+                placeholder="Address"
+              ></textarea>
+            </label>
+            <label>Phone
+              <input
+                class="[font:inherit] h-[36px]"
+                [(ngModel)]="editForm.phone"
+                placeholder="Phone"
+              />
+            </label>
+            <label>Email
+              <input
+                class="[font:inherit] h-[36px]"
+                [(ngModel)]="editForm.email"
+                placeholder="Email"
+              />
+            </label>
+            <label>Fax
+              <input
+                class="[font:inherit] h-[36px]"
+                [(ngModel)]="editForm.fax"
+                placeholder="Fax"
+              />
+            </label>
+            <label>Main Menu
+              <select 
+                [(ngModel)]="editForm.classId" 
+                class="[font:inherit] h-[36px]"
+              >
+                @for (option of memberClassList; track option) {
+                  <option [ngValue]="option._id">{{ option.className }}</option>
+                }
+              </select>
+            </label>
+            <label class="lg:col-span-4">Remark
+              <textarea
+                class="[font:inherit]"
+                [(ngModel)]="editForm.remark"
+                rows="2"
+                placeholder="Remark"
+              ></textarea>
+            </label>
+          </div>
+        </div>
+      </section>
         <form nz-form class="grid lg:grid-cols-4 p-2 gap-2">
-            <nz-form-item>
-              <div class="px-1 w-[105px] flex items-center">Member Code</div>
-                <nz-form-control>
-                  <input nz-input type="text" name="memberCode" [(ngModel)]="editForm.memberCode"  [disabled]="true" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item class="lg:col-span-3">
-                <div class="px-1 w-[105px] flex items-center">Name</div>
-                <nz-form-control>
-                  <input class="w-[100%]" nz-input type="text" name="name" [(ngModel)]="editForm.name" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item class="lg:col-span-4">
-                <div class="px-1 w-[105px] flex items-center">Address</div>
-                <nz-form-control >
-                  <textarea nz-input name="address" [(ngModel)]="editForm.address"></textarea>
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Phone</div>
-                  <nz-form-control>
-                    <input nz-input type="text" name="phone" [(ngModel)]="editForm.phone" />
-                  </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Email</div>
-                  <nz-form-control>
-                    <input nz-input type="text" name="email" [(ngModel)]="editForm.email" />
-                  </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Fax</div>
-                  <nz-form-control>
-                    <input nz-input type="text" name="fax" [(ngModel)]="editForm.fax" />
-                  </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Member Class</div>
-                <nz-form-control>
-                    <nz-select name="deptId" [(ngModel)]="editForm.classId" nzAllowClear  nzShowArrow nzPlaceHolder="Please select">
-                        @for (option of memberClassList; track option) {
-                          <nz-option [nzLabel]="option.className" [nzValue]="option._id"></nz-option>
-                        }
-                      </nz-select>
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item class="lg:col-span-4">
-                <div class="px-1 w-[105px] flex items-center">Remark</div>
-                <nz-form-control >
-                  <textarea nz-input name="remark" [(ngModel)]="editForm.remark"></textarea>
-                </nz-form-control>
-            </nz-form-item>
             <div class="lg:col-span-4 py-2 font-bold text-[1.5rem] pl-5">
               Special Day
             </div>
+
             <div class="lg:col-span-4 grid lg:grid-cols-4 gap-5">
               <div>
-                <nz-form-item class="lg:col-span-3">
-                  <div class="px-1 w-[105px] flex items-center">Day Name</div>
-                    <nz-form-control>
-                      <input class="w-[100%]" nz-input type="text" name="specialDayFormName" [(ngModel)]="specialDayForm.name" />
-                    </nz-form-control>
-                </nz-form-item>
-                <nz-form-item class="lg:col-span-3">
-                  <div class="px-1 w-[105px] flex items-center">Date</div>
-                    <nz-form-control>
-                      <nz-date-picker
-                        class="w-[100%]"
-                        name="invoiceDate"
-                        nzShowTime
-                        nzFormat="yyyy-MM-dd"
-                        [(ngModel)]="specialDayForm.date"
-                    >
-                    </nz-date-picker>
-                    </nz-form-control>
-                </nz-form-item>
-                <nz-form-item>
-                  <div class="px-1 w-[105px] flex items-center">Remark</div>
-                    <nz-form-control >
-                      <textarea nz-input name="remark" [(ngModel)]="specialDayForm.remark"></textarea>
-                    </nz-form-control>
-                </nz-form-item>
-                <div (click)="putItemSpecialDay()" class="rounded-lg border-2 text-[#32c244] border-[#32c244] bg-[#a2ff80] hover:bg-[#91e274] p-1 w-[100px] text-center ">
-                  Add
+                <div class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+                  <div
+                    class="p-[0px_20px] overflow-y-auto [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px] max-[760px]:p-[20px_16px]"
+                  >
+                    <label>Day Name
+                      <input
+                        class="[font:inherit] h-[36px]"
+                        [(ngModel)]="editForm.name"
+                        placeholder="Day Name"
+                      />
+                    </label>
+                    <label>Created At
+                      <input
+                        class="[font:inherit]"
+                        type="date"
+                        [(ngModel)]="specialDayForm.date" 
+                        disabled
+                      />
+                    </label>
+                    <label class="lg:col-span-4">Remark
+                      <textarea
+                        class="[font:inherit]"
+                        [(ngModel)]="specialDayForm.remark"
+                        rows="2"
+                        placeholder="Remark"
+                      ></textarea>
+                    </label>
+                    <div class="py-3">
+                      <div (click)="putItemSpecialDay()" class="rounded-lg border-2 text-[#32c244] border-[#32c244] bg-[#a2ff80] hover:bg-[#91e274] p-1 w-[100px] text-center ">
+                        Add
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="lg:col-span-3">
@@ -125,7 +155,7 @@
               </div>
             </div>
         </form>
-        <div class="flex gap-5 py-5">
+        <div class="flex gap-5 p-5">
           <div (click)="resetForm()" class="rounded-lg border-2 text-[#bf7b00] border-[#bf7b00] bg-[#fbd695] hover:bg-[#dabc87] p-1 w-[100px] text-center ">
             Reset
           </div>

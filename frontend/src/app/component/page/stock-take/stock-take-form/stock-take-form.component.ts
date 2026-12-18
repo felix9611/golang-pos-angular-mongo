@@ -22,8 +22,7 @@ import { UserStoreService } from '../../../../../state/user.service'
 import { findMenuItem } from '../../../tool-function'
 import { Subscription } from 'rxjs'
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number'
-import { ListOption } from '../../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi, ListOption } from '../../../components/filter-list/filter-list.component'
 
 @Component({
     standalone: true,
@@ -43,7 +42,7 @@ import { FilterListApiSmall } from '../../../components/filter-list-small/filter
         MatIconModule, 
         MatButtonModule,
         NzInputNumberModule,
-        FilterListApiSmall
+        FilterListApi
     ],
     templateUrl: './stock-take-form.component.html',
     styleUrl: './stock-take-form.component.css',
@@ -131,6 +130,7 @@ await: any
 
     async getOne() {
         this.editForm = await getApiWithAuth(`/stock-take/one/${ this.theId}`)    
+        this.editForm.createdTime = this.editForm.createdTime.split(' ')[0]
     }
 
     async updateForm() {
@@ -190,7 +190,7 @@ await: any
     }
 
     backToList() {
-        this.routeTo.navigate([`/stock-takes`])
+        this.routeTo.navigate([`/stock-take-list`])
     }
     // Location data
     placeTotal: number = 0

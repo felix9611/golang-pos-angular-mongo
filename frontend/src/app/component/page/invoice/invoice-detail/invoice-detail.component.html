@@ -1,34 +1,38 @@
 <div class="bg-white p-[1rem]">
-    <div>
-        <div class="flex py-3 gap-5">
-            <div class="text-[2rem] hover:text-[#ff9200] px-3" (click)="goBackList()">
+    <div class="flex gap-5 py-2 text-[1rem]">
+        <div class="flex hover:text-[#ff9200]"  (click)="goBackList()">
+            <div>
                 <mat-icon cl aria-hidden="false" fontIcon="chevron_left"></mat-icon>
             </div>
-            <div class="text-center text-[2rem] font-bold">Invoice Detail ({{ invoiceDetail.number }})</div>
+            <span class="py-[0.1rem] text-justify text-center">Return To Invoice List</span>
         </div>
-        <form nz-form class="grid lg:grid-cols-4 p-2 gap-2">
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Invoice No.</div>
-                  <nz-form-control>
-                    <input nz-input type="text" name="number" [(ngModel)]="invoiceDetail.number"  [disabled]="true" />
-                  </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Create Date</div>
-                <nz-form-control>
-                  <nz-date-picker
-                        class="w-[100%]"
-                        name="createdAt"
-                        nzShowTime
-                        nzFormat="yyyy-MM-dd HH:mm:ss"
-                        [(ngModel)]="invoiceDetail.createdAt"
-                        [disabled]="true" 
-                    ></nz-date-picker>
-                </nz-form-control>
-              </nz-form-item>
-              <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Location</div>
-                <nz-form-control>
+    </div>
+    <section
+      class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+      <div class="text-center text-[1.8rem] font-bold">
+        Invoice Detail ({{ invoiceDetail.number }})
+      </div>
+    </section>
+    <section class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]">
+        <div
+            class="p-[0px_20px] overflow-y-auto [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px] max-[760px]:p-[20px_16px]"
+        >
+            <div class="form-grid grid lg:grid-cols-4 gap-[0_12px]">
+                <label>Invoice No.
+                    <input
+                    class="[font:inherit] h-[40px]"
+                    [(ngModel)]="invoiceDetail.number"
+                    disabled
+                    />
+                </label>
+                <label>Create Date
+                    <input
+                    class="[font:inherit] h-[40px]"
+                    [(ngModel)]="invoiceDetail.createdAt"
+                    disabled
+                    />
+                </label>
+                <label>Location
                     <app-filter-list-small
                         class="w-[78%]"
                         label="Location"
@@ -41,74 +45,97 @@
                         (singleValueChange)="invoiceDetail.locationId"
                         [disabled]="true"
                     />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Total Amount</div>
-                <nz-form-control class="w-full">
-                    <nz-input-number [style.width.%]="100" name="totalAmount" [(ngModel)]="invoiceDetail.totalAmount" [disabled]="true">
-                        <span nzInputPrefix>$</span>
-                    </nz-input-number>
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item *ngIf="invoiceDetail.member && invoiceDetail.member.name">
-                <div class="px-1 w-[105px] flex items-center">Member Name</div>
-                <nz-form-control class="w-full">
-                    <input nz-input type="text" name="memberName" [(ngModel)]="invoiceDetail.member.name" [disabled]="true" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item *ngIf="invoiceDetail.member && invoiceDetail.member.phone">
-                <div class="px-1 w-[105px] flex items-center">Phone No.</div>
-                <nz-form-control class="w-full">
-                    <input nz-input type="text" name="phoneNo" [(ngModel)]="invoiceDetail.member.phone" [disabled]="true" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item *ngIf="invoiceDetail.member && invoiceDetail.member.phone">
-                <div class="px-1 w-[105px] flex items-center">Email</div>
-                <nz-form-control class="w-full">
-                    <input nz-input type="text" name="email" [(ngModel)]="invoiceDetail.member.email" [disabled]="true" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item *ngIf="invoiceDetail.member && invoiceDetail.member.fax">
-                <div class="px-1 w-[105px] flex items-center">Fax No.</div>
-                <nz-form-control class="w-full">
-                    <input nz-input type="text" name="fax" [(ngModel)]="invoiceDetail.member.fax" [disabled]="true" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Discount</div>
-                <nz-form-control class="w-full">
-                    <input nz-input type="text" name="discount" [(ngModel)]="invoiceDetail.discount" [disabled]="true" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-                <div class="px-1 w-[105px] flex items-center">Discount Type</div>
-                <nz-form-control class="w-full">
-                    <input nz-input type="text" name="discountType" [(ngModel)]="invoiceDetail.discountType" [disabled]="true" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item >
-                <div class="px-1 w-[105px] flex items-center">Tax Ref No.</div>
-                <nz-form-control class="w-full">
-                    <input nz-input type="text" name="taxRefNo" [(ngModel)]="invoiceDetail.taxRefNo" [disabled]="true" />
-                </nz-form-control>
-            </nz-form-item>
-            <nz-form-item >
-                <div class="px-1 w-[105px] flex items-center">After Tax</div>
-                <nz-form-control class="w-full">
-                    <nz-input-number [style.width.%]="100" nz-input type="text" name="taxTotal" [(ngModel)]="invoiceDetail.taxTotal" [disabled]="true">
-                        <span nzInputPrefix>$</span>
-                    </nz-input-number>
-                </nz-form-control>
-            </nz-form-item>
-
-            <nz-form-item class="lg:col-span-4">
-                <div class="px-1 w-[105px] flex items-center">Remark</div>
-                <nz-form-control >
-                  <textarea nz-input name="remark" [(ngModel)]="invoiceDetail.remark" [disabled]="true"></textarea>
-                </nz-form-control>
-            </nz-form-item>
-
+                </label>
+                <label>Total Amount
+                    <div class="relative w-full">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                        $
+                        </span>
+                        <input
+                        class="left-6 w-full border rounded text-center h-[41px]"
+                        name="cost"
+                        [(ngModel)]="invoiceDetail.totalAmount"
+                        disabled
+                        />
+                    </div>
+                </label>
+                @if (invoiceDetail.member) {
+                    <label>Member Name
+                        <input
+                        class="[font:inherit] h-[40px]"
+                        [(ngModel)]="invoiceDetail.member.name"
+                        disabled
+                        />
+                    </label>
+                    <label>Phone No.
+                        <input
+                        class="[font:inherit] h-[40px]"
+                        [(ngModel)]="invoiceDetail.member.phone"
+                        disabled
+                        />
+                    </label>
+                    <label>Email
+                        <input
+                        class="[font:inherit] h-[40px]"
+                        [(ngModel)]="invoiceDetail.member.email"
+                        disabled
+                        />
+                    </label>
+                    <label>Fax
+                        <input
+                        class="[font:inherit] h-[40px] "
+                        [(ngModel)]="invoiceDetail.member.fax"
+                        disabled
+                        />
+                    </label>
+                }
+                <label>Discount
+                    <input
+                    class="[font:inherit] h-[40px] text-center"
+                    [(ngModel)]="invoiceDetail.discount"
+                    disabled
+                    />
+                </label>
+                <label>Discount Type
+                    <input
+                    class="[font:inherit] h-[40px] text-center"
+                    [(ngModel)]="invoiceDetail.discountType"
+                    disabled
+                    />
+                </label>
+                <label>Tax Ref No.
+                    <input
+                    class="[font:inherit] h-[40px]"
+                    [(ngModel)]="invoiceDetail.taxRefNo"
+                    disabled
+                    />
+                </label>
+                <label>After Tax
+                    <div class="relative w-full">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2">
+                        $
+                        </span>
+                        <input
+                        class="left-6 w-full border rounded text-center h-[41px]"
+                        name="cost"
+                        [(ngModel)]="invoiceDetail.taxTotal"
+                        disabled
+                        />
+                    </div>
+                </label>
+                <label class="lg:col-span-4">Remark
+                    <textarea
+                        class="[font:inherit]"
+                        [(ngModel)]="invoiceDetail.remark"
+                        rows="2"
+                        disabled
+                    ></textarea>
+                </label>
+            </div>
+        </div>
+    </section>
+    <div class="overflow-auto">
+        <form nz-form class="grid lg:grid-cols-4 p-2 gap-2">
             <div class="py-3 lg:col-span-4">
                 <div class="text-center text-[1.5rem] font-bold py-2">Invoice Items</div>
                 <nz-table
@@ -129,20 +156,21 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let data of invoiceDetail.invoiceItems">
-                            <td>{{data.product.productCode}}</td>
-                            <td>{{data.product.productName}}</td>
-                            <td>{{data.qty}}</td>
-                            <td>${{data.price}}</td>
-                            <td>{{data.discountType === '%' ? data.discount * 100 : data.discount}}</td>
-                            <td>{{data.discountType}}</td>
-                            <td>{{data.taxRate * 100 || 0}}%</td>
-                            <td>${{data.taxAmount || 0}}</td>
-                        </tr>
+                        @for (data of invoiceDetail.invoiceItems; track data) {
+                            <tr>
+                                <td>{{data.product.productCode}}</td>
+                                <td>{{data.product.productName}}</td>
+                                <td>{{data.qty}}</td>
+                                <td>${{data.price}}</td>
+                                <td>{{data.discountType === '%' ? data.discount * 100 : data.discount}}</td>
+                                <td>{{data.discountType}}</td>
+                                <td>{{data.taxRate * 100 || 0}}%</td>
+                                <td>${{data.taxAmount || 0}}</td>
+                            </tr>
+                        }
                     </tbody>
                 </nz-table>
             </div>
-
             <div class="py-3 lg:col-span-4">
                 <div class="text-center text-[1.5rem] font-bold py-2">Payment</div>
                 <nz-table
@@ -158,11 +186,13 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let data of invoiceDetail.invoicePayments">
-                            <td>{{data.method}}</td>
-                            <td>${{data.amount}}</td>
-                            <td>{{dateFormat(data.paymentTime)}}</td>
-                        </tr>
+                        @for (data of invoiceDetail.invoicePayments; track data) {
+                            <tr>
+                                <td>{{data.method}}</td>
+                                <td>${{data.amount}}</td>
+                                <td>{{dateFormat(data.paymentTime)}}</td>
+                            </tr>
+                        }
                     </tbody>
                 </nz-table>
             </div>

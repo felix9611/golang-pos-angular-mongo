@@ -1,141 +1,169 @@
 <div class="bg-white px-[2rem]">
-    <div class="p-1  lg:p-6">
-        <div class="flex gap-2 py-5">
-            <div class="w-[150px]">
-                <input class="h-full" nz-input type="text" id="name" name="name" placeholder="Input Name" [(ngModel)]="searchForm.name" />
+    @if (userRightInside.read) {
+        <div class="p-1">
+            <div class="grid lg:grid-cols-9 gap-2 py-5">
+                <div class="lg:col-span-2">
+                    <input class="h-full" nz-input type="text" id="name" name="name" placeholder="Input Name" [(ngModel)]="searchForm.name" />
+                </div>
+                <div (click)="loadSysMenuLists()" class="border-1 border-[#54A4FF] hover:bg-[#2E7FDB] text-center px-1 py-2 rounded-lg">
+                    Search
+                </div>
+                @if (userRightInside.write) {
+                    <div (click)="showEditDialog()" class="bg-[#54A4FF] hover:bg-[#2E7FDB] text-white text-center px-1 py-2 rounded-lg">
+                        Create
+                    </div>
+                }
             </div>
-            <div (click)="loadSysMenuLists()" class="w-[100px]  border-1 border-[#54A4FF] hover:bg-[#2E7FDB] text-center px-1 py-2 rounded-lg">
-                Search
+            <div class="py-2 overflow-auto">
+                <nz-table #nzTable [nzData]="dataLists" nzTableLayout="fixed" nzFrontPagination="false">
+                    <thead>
+                        <tr>
+                            <th nzWidth="60px"></th>
+                            <th>Name</th>
+                            <th>Icon</th>
+                            <th>Path</th>
+                            <th>Sort</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (data of dataLists; track data) {
+                        <tr>
+                            <td *ngIf="data.childrens.length === 0"></td>
+                            <td *ngIf="data.childrens.length > 0" [(nzExpand)]="data.expand"></td>
+                            <td>{{ data.name }}</td>
+                            <td>{{ data.icon }}</td>
+                            <td>{{ data.path }}</td>
+                            <td>{{ data.sort }}</td>
+                            <td>
+                                <div class="flex gap-3">
+                                    <div 
+                                    *ngIf="userRightInside.update"
+                                        (click)="getDataById(data.id)" 
+                                        class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
+                                            Edit
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr [nzExpand]="data.expand" *ngIf="data.childrens.length > 0">
+                            <nz-table nzFrontPagination="false" #nzTable [nzData]="data.childrens" nzTableLayout="fixed">
+                                <tbody>
+                                    @for (child of data.childrens; track child) {
+                                        <tr>
+                                            <td>{{ child.name }}</td>
+                                            <td>{{ child.icon }}</td>
+                                            <td>{{ child.path }}</td>
+                                            <td>{{ child.sort }}</td>
+                                            <td>
+                                                <div class="flex gap-3">
+                                                    @if (userRightInside.update) {
+                                                        <div
+                                                            (click)="getDataById(child.id)" 
+                                                            class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
+                                                                Edit
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </nz-table>
+                        </tr>
+                        }
+                    </tbody>
+                </nz-table>
             </div>
-            <div (click)="showEditDialog()" class="w-[100px] bg-[#54A4FF] hover:bg-[#2E7FDB] text-white text-center px-1 py-2 rounded-lg">
-                Create
-            </div>
-        </div>
-        <nz-table #nzTable [nzData]="dataLists" nzTableLayout="fixed" nzFrontPagination="false">
-            <thead>
-                <tr>
-                    <th nzWidth="60px"></th>
-                    <th>Name</th>
-                    <th>Icon</th>
-                    <th>Path</th>
-                    <th>Sort</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (data of dataLists; track data) {
-                <tr>
-                    <td *ngIf="data.childrens.length === 0"></td>
-                    <td *ngIf="data.childrens.length > 0" [(nzExpand)]="data.expand"></td>
-                    <td>{{ data.name }}</td>
-                    <td>{{ data.icon }}</td>
-                    <td>{{ data.path }}</td>
-                    <td>{{ data.sort }}</td>
-                    <td>
-                        <div class="flex gap-3">
-                            <div *ngIf="userRightInside.update === true"
-                                (click)="getDataById(data.id)" 
-                                class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
-                                    Edit
+
+            <nz-modal 
+                nzWidth="800px"
+                [(nzVisible)]="editDialogVisible" 
+                (nzOnCancel)="closeEditDialog()"
+                (nzOnOk)="submitForm()"
+                nzTitle="Sys Menu Form"
+                [nzOkText]="okText"
+            >
+                <ng-container *nzModalContent>
+                    <section
+                        class="[&_.filter-menu_input]:[background:#faf8fd]! [&_.filter-menu_input]:text-[11px]! [background:#fff] flex flex-col overflow-hidden [&_label]:block [&_label]:text-[0.95rem] [&_span]:font-bold [&_label]:text-[#7a7a7a] [&_label]:[margin-bottom:7px] [&_input:not([type='checkbox']):not([type='file'])]:block [&_input:not([type='checkbox']):not([type='file'])]:w-[100%] [&_input:not([type='checkbox']):not([type='file'])]:[border:1px_solid_#c7c7c7] [&_input:not([type='checkbox']):not([type='file'])]:rounded-[6px] [&_input:not([type='checkbox']):not([type='file'])]:p-[10px_11px] [&_input:not([type='checkbox']):not([type='file'])]:[background:#fefeff] [&_input:not([type='checkbox']):not([type='file'])]:[outline:none] [&_input:not([type='checkbox']):not([type='file'])]:[margin-top:2px] [&_input:not([type='checkbox']):not([type='file'])]:text-[#2e2e2e] [&_input:not([type='checkbox']):not([type='file'])]:text-[12px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[border:1px_solid_#d4d4d4] [&_textarea]:rounded-[6px] [&_textarea]:p-[10px_11px] [&_textarea]:[background:#fefeff] [&_textarea]:[outline:none] [&_textarea]:[margin-top:7px] [&_textarea]:text-[#2e2e2e] [&_textarea]:text-[12px] [&_textarea]:[resize:vertical] [&_select]:block [&_select]:w-[100%] [&_select]:[border:1px_solid_#e5dfec] [&_select]:rounded-[6px] [&_select]:p-[10px_11px] [&_select]:[background:#fefeff] [&_select]:[outline:none] [&_select]:[margin-top:7px] [&_select]:text-[#2e2e2e] [&_select]:text-[12px] [&_input:focus]:[border-color:#e3e3e3] [&_input:focus]:[box-shadow:0_0_0_3px_#63636312] [&_textarea:focus]:[border-color:#e3e3e3] [&_textarea:focus]:[box-shadow:0_0_0_3px_#63636312] [&_select:focus]:[border-color:#e3e3e3] [&_select:focus]:[box-shadow:0_0_0_3px_#63636312] [&_.check-row_.check-name]:[border:0] [&_.check-row_.check-name]:m-[0] [&_.check-row_select]:w-[75px] [&_.check-row_select]:m-[0] [&_.check-row_select]:p-[5px] [&_.check-row_select]:text-[10px] [&_.comment_select]:w-[75px] [&_.comment_select]:p-[3px] [&_.comment_select]:text-[10px]"
+                    >
+                        <div
+                            class="overflow-auto [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:bg-gray-400 [&::-webkit-scrollbar-thumb]:rounded-full [&_h3]:text-[1rem] [&_h3]:m-[0_0_5px] [&_h3_small]:[margin-left:8px] [&_h3_small]:text-[#aaa] [&_h3_small]:text-[11px]"
+                        >
+                            <div class="form-grid grid lg:grid-cols-2 gap-[0_12px]">
+                                <label>Main Menu
+                                    <select 
+                                        [(ngModel)]="editForm.mainId" 
+                                        class="[font:inherit] h-[40px]"
+                                    >
+                                        @for (option of mainItem; track option) {
+                                            <option [ngValue]="option.id">{{ option.name }}</option>
+                                        }
+                                    </select>
+                                </label>
+                                <label>Name
+                                    <input
+                                        class="[font:inherit] h-[40px]"
+                                        [(ngModel)]="editForm.name"
+                                        placeholder="Action Name"
+                                    />
+                                </label>
+                            </div>
+                            <div class="form-grid grid lg:grid-cols-4 gap-[0_12px]">
+                                <label>Icon
+                                    <input
+                                        class="[font:inherit] h-[40px]"
+                                        [(ngModel)]="editForm.icon"
+                                        placeholder="Icon"
+                                    />
+                                </label>
+                                <label>Path
+                                    <input
+                                        class="[font:inherit] h-[40px]"
+                                        [(ngModel)]="editForm.path"
+                                        placeholder="Path"
+                                    />
+                                </label>
+                                <label>Sort
+                                    <input
+                                        class="[font:inherit] h-[40px]"
+                                        [(ngModel)]="editForm.sort"
+                                        placeholder="Sort"
+                                        type="number"
+                                    />
+                                </label>
+                                <label>Type
+                                    <select 
+                                        [(ngModel)]="editForm.type" 
+                                        class="[font:inherit] h-[40px]"
+                                    >
+                                        @for (o of typeOptions; track o) {
+                                            <option [ngValue]="o.value">{{ o.label }}</option>
+                                        }
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="form-grid grid lg:grid-cols-2 gap-[0_12px]">
+                                <label>Excel Function Code
+                                    <input
+                                        class="[font:inherit] h-[40px]"
+                                        [(ngModel)]="editForm.excelFunctionCode"
+                                        placeholder="Action Name"
+                                    />
+                                </label>
+                                <label>Excel Function Name
+                                    <input
+                                        class="[font:inherit] h-[40px]"
+                                        [(ngModel)]="editForm.excelFunctionName"
+                                        placeholder="Action Name"
+                                    />
+                                </label>
                             </div>
                         </div>
-                    </td>
-                </tr>
-                <tr [nzExpand]="data.expand" *ngIf="data.childrens.length > 0">
-                    <nz-table nzFrontPagination="false" #nzTable [nzData]="data.childrens" nzTableLayout="fixed">
-                        <tbody>
-                            @for (child of data.childrens; track child) {
-                                <tr>
-                                    <td>{{ child.name }}</td>
-                                    <td>{{ child.icon }}</td>
-                                    <td>{{ child.path }}</td>
-                                    <td>{{ child.sort }}</td>
-                                    <td>
-                                        <div class="flex gap-3">
-                                            <div *ngIf="userRightInside.update === true"
-                                                (click)="getDataById(child.id)" 
-                                                class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
-                                                    Edit
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </nz-table>
-                </tr>
-                }
-            </tbody>
-        </nz-table>
-
-        <nz-modal 
-            nzWidth="500px"
-            [(nzVisible)]="editDialogVisible" 
-            (nzOnCancel)="closeEditDialog()"
-            (nzOnOk)="submitForm()"
-            nzTitle="Sys Menu Form"
-            [nzOkText]="okText"
-        >
-            <ng-container *nzModalContent>
-                <form nz-form>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Main Menu</div>
-                        <nz-form-control>
-                            <nz-select name="deptId" [(ngModel)]="editForm.mainId"  nzPlaceHolder="Please select">
-                                @for (option of mainItem; track option) {
-                                  <nz-option [nzLabel]="option.name" [nzValue]="option.id"></nz-option>
-                                }
-                              </nz-select>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Name</div>
-                        <nz-form-control>
-                            <input nz-input type="text" id="name" name="name" [(ngModel)]="editForm.name" />
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Icon</div>
-                        <nz-form-control>
-                            <input nz-input type="text" id="icon" name="icon" [(ngModel)]="editForm.icon" />
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Path</div>
-                        <nz-form-control>
-                            <input nz-input type="text" id="path" name="path" [(ngModel)]="editForm.path" />
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Sort</div>
-                        <nz-form-control>
-                            <nz-input-number [style.width.%]="100" name="sort" [(ngModel)]="editForm.sort"></nz-input-number>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Type</div>
-                            <nz-form-control>
-                                <nz-select name="type" [(ngModel)]="editForm.type"  nzPlaceHolder="Please select">
-                                    @for (o of typeOptions; track o) {
-                                      <nz-option [nzLabel]="o.label" [nzValue]="o.value"></nz-option>
-                                    }
-                                </nz-select>
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Excel Function Code</div>
-                        <nz-form-control>
-                            <input nz-input type="text" id="excelFunctionCode" name="excelFunctionCode" [(ngModel)]="editForm.excelFunctionCode" />
-                        </nz-form-control>
-                    </nz-form-item>
-                    <nz-form-item>
-                        <div class="px-1 w-[105px] flex items-center">Excel Function Name</div>
-                        <nz-form-control>
-                            <input nz-input type="text" id="excelFunctionName" name="excelFunctionName" [(ngModel)]="editForm.excelFunctionName" />
-                        </nz-form-control>
-                    </nz-form-item>
-                </form>
-            </ng-container>
-        </nz-modal>
-    </div>
+                    </section>
+                </ng-container>
+            </nz-modal>
+        </div>
+    }
 </div>

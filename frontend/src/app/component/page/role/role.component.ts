@@ -126,24 +126,9 @@ export class RoleComponent implements OnInit{
         if (res.error) {
             this.message.error(res.error)
         } else if (res.matchedCount === 1 || !res.msg) {
-            this.editForm = {
-                id: '',
-                code: '',
-                name: '',
-                remark: '',
-                menuIds: [],
-                read: false,
-                write: false,
-                delete: false,
-                update: false,
-                upload: false
-            }
-
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadSysRoleLists()
-            
-            this.okText = 'Create'
         }
     }
 
@@ -164,6 +149,19 @@ export class RoleComponent implements OnInit{
     }
 
     closeDialog() {
+        this.editForm = {
+            id: '',
+            code: '',
+            name: '',
+            remark: '',
+            menuIds: [],
+            read: false,
+            write: false,
+            delete: false,
+            update: false,
+            upload: false
+        }
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 

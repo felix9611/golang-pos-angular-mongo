@@ -19,7 +19,7 @@ import { NzMessageService } from 'ng-zorro-antd/message'
 import { ProductLocationListComponent } from '../product-location/product-location.component'
 import { UserStoreService } from '../../../../../state/user.service'
 import { Subscription } from 'rxjs'
-import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi, ListOption } from '../../../components/filter-list/filter-list.component'
 
 @Component({
     imports: [
@@ -39,7 +39,7 @@ import { FilterListApiSmall, ListOption } from '../../../components/filter-list-
         MatButtonModule,
         NzInputNumberModule,
         ProductLocationListComponent,
-        FilterListApiSmall
+        FilterListApi
     ],
     templateUrl: './stock-in.component.html'
 })
