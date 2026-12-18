@@ -71,6 +71,7 @@ export class ReturnInvoiceDetailComponent implements OnInit {
     }
 
     ngOnInit(): void {
+        this.loadLocationList()
         this.route.queryParams.subscribe((x: any) => {
             if (x.id) {
                 this.getDetail(x.id)
@@ -128,5 +129,11 @@ export class ReturnInvoiceDetailComponent implements OnInit {
             this.message.error('API request failed')
             throw error
         }
+    }
+
+    locationList: any[] = []
+    async loadLocationList() {
+        const data = await getApiWithAuth('/base/location/getAll')
+        this.locationList = data
     }
 }
