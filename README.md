@@ -45,6 +45,7 @@
   <li><strong>Member System Integration</strong></li>
   <li><strong>Secure Authentication & Authorization:</strong> Utilizes <strong>JWT tokens</strong> for data protection.</li>
   <li><strong>Provide sync api for other service to access basic information,like store location & products and support, for example Online Store</li>
+  <li><strong>Security:</strong> IP blocking is the API backend's last castle</li>
 </ul>
 
 <h2>⚙️ Tech Stack</h2>
