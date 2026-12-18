@@ -33,6 +33,7 @@ import { ReturnInvoiceFormComponent } from './page/invoice/return-invoice-form/r
 import { ReturnInvoiceListComponent } from './page/invoice/return-invoice-list/return-invoice-list.component'
 import { ReturnInvoiceDetailComponent } from './page/invoice/return-invoice-detail/return-invoice-detail.component'
 import { JobBoardsComponent } from './page/job-boards/job-boards.component'
+import { BlacklistComponent } from './page/blacklist/blacklist.component'
 
 export const pagesRoutes: Routes = [
     {
@@ -213,6 +214,11 @@ export const pagesRoutes: Routes = [
     {
         path: 'tasks',
         component: JobBoardsComponent,
+        canActivate: [AuthGuard]
+    },
+    {
+        path: 'blacklist',
+        component: BlacklistComponent,
         canActivate: [AuthGuard]
     }
 ]
