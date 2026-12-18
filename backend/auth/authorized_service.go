@@ -106,9 +106,23 @@ func LoginAuthenticator() func(c *gin.Context) (interface{}, error) {
 
 		addr = addr.Unmap()
 
-		_, invalid := InvalidApiAddress[addr]
+		blockedIpAddress := false
 
-		if invalid ||
+		count, countError := services.BlacklistLength()
+		if countError != nil {
+			return nil, errors.New("Counting Error!")
+		}
+
+		if count > 0 {
+			blockedIpAddress, err = services.IsBlocked(addr.String())
+			if err != nil {
+				return nil, errors.New("invalid IP address")
+			}
+		}
+
+		//_, invalid := InvalidApiAddress[addr]
+
+		if blockedIpAddress ||
 			addr.IsUnspecified() ||
 			addr.IsLoopback() ||
 			addr.IsMulticast() ||
