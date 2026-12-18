@@ -151,24 +151,23 @@ func GetReturnInvoiceById(id string) (interface{}, error) {
 		{{Key: "$unwind", Value: bson.D{{Key: "path", Value: "$invoice"}, {Key: "preserveNullAndEmptyArrays", Value: true}}}},
 
 		// $lookup member
-		bson.D{{Key: "$lookup", Value: bson.D{
-			{Key: "from", Value: "members"},
-			{Key: "let", Value: bson.D{
-				{Key: "memberIdStr", Value: bson.D{{Key: "$toObjectId", Value: "$invoice.memberId"}}},
+		bson.D{{Key: "$addFields", Value: bson.D{
+			{Key: "memberObjectId", Value: bson.D{
+				{Key: "$convert", Value: bson.D{
+					{Key: "input", Value: "$invoice.memberId"},
+					{Key: "to", Value: "objectId"},
+					{Key: "onError", Value: nil},
+					{Key: "onNull", Value: nil},
+				}},
 			}},
-			{Key: "pipeline", Value: bson.A{
-				bson.D{{Key: "$match", Value: bson.D{
-					{Key: "$expr", Value: bson.D{
-						{Key: "$and", Value: bson.A{
-							bson.D{{Key: "$eq", Value: bson.A{"$_id", "$$memberIdStr"}}},
-							bson.D{{Key: "$ne", Value: bson.A{"$$memberIdStr", nil}}},
-						}},
-					}},
-				}}},
-			}},
-			{Key: "as", Value: "member"},
 		}}},
 
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "member_lists"},
+			{Key: "localField", Value: "memberObjectId"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "member"},
+		}}},
 		//$unwind
 		{{Key: "$unwind", Value: bson.D{{Key: "path", Value: "$member"}, {Key: "preserveNullAndEmptyArrays", Value: true}}}},
 	}
@@ -207,8 +206,9 @@ func GetReturnInvoiceById(id string) (interface{}, error) {
 		ReturnToVendor:   results[0].ReturnToVendor,
 		Invoice:          results[0].Invoice,
 		CreatedAt:        results[0].CreatedAt,
-		// Member:           results[0].Member,
-		ReturnItems: returnItemList,
+		MemberObjectId:   results[0].MemberObjectId,
+		Member:           results[0].Member,
+		ReturnItems:      returnItemList,
 	}, err
 }
 
