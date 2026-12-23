@@ -116,7 +116,7 @@ export class ProductListComponent {
 
 
     dateFormat(data: string) {
-        return data ? moment(data).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(data).format('DD-MM-YYYY HH:mm') : null
     }
 
     openEdit(id: string) {
