@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core'
+import { Component, DestroyRef, HostListener, inject, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { RouterLink, RouterModule } from '@angular/router'
 import { MatIconModule } from '@angular/material/icon'
@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button'
 import { UserStoreService } from '../../../state/user.service'
 import { UserInfo } from '../../../state/interface'
 import { TasksNoticeComponent } from '../../component/components/task-notice/task-notice.component'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 
 @Component({
   selector: 'app-header',
@@ -21,6 +22,7 @@ import { TasksNoticeComponent } from '../../component/components/task-notice/tas
   styleUrl: './header.component.css'
 })
 export class HeaderComponent implements OnInit{
+    private destroyRef = inject(DestroyRef)
     constructor(private userService: UserStoreService) {}
 
     isMenuExpanded: boolean = window.innerWidth > 700 // Expand only on large screens
@@ -44,12 +46,14 @@ export class HeaderComponent implements OnInit{
         placeIds: [],
         locations: [],
         deptIds: [],
-        departments: [],
+        department: [],
     }
 
     ngOnInit() {
-        this.userService.user$.subscribe(user => {
-            this.userInfo = user
+        this.userService.user$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(user => {
+                this.userInfo = user
         })
     }
 

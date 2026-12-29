@@ -18,8 +18,7 @@ import { NzDatePickerModule } from 'ng-zorro-antd/date-picker'
 import { UserStoreService } from '../../../../../state/user.service'
 import { findMenuItem } from '../../../tool-function'
 import { Subscription } from 'rxjs'
-import { ListOption } from '../../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
 
 @Component({
     standalone: true,
@@ -40,7 +39,7 @@ import { FilterListApiSmall } from '../../../components/filter-list-small/filter
     templateUrl: './stock-dashboard.component.html',
     // styleUrl: './invoice-dashboard.component.css',
 })
-export class StockDashboardComponent implements OnInit {
+export class StockDashboardComponent {
     private rightSubscription: Subscription
     private userRightSubscription: Subscription
     constructor(
@@ -51,16 +50,17 @@ export class StockDashboardComponent implements OnInit {
             const answer = findMenuItem(data, 'Dashboard', 'dashboard')
             this.userRightInside = {
                 read: answer?.read ?? false
-                    // keep default value
             }
         })
-
+        
         this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
+            if (!data?._id) return
             if (!(data.superAdmin || data.manager)) {
                 this.globalFilter.deptIds = data.deptIds
                 this.globalFilter.placeIds = data.placeIds
             }
-        })           
+            this.runSearch()
+        })
     }
 
     ngOnDestroy() {
@@ -72,32 +72,27 @@ export class StockDashboardComponent implements OnInit {
         }
     }
 
-
     userRightInside = {
         read: false
     }
 
-    ngOnInit(): void {
-        this.runSearch()
-        
-    }
-
     async runSearch() {
-        await this.getByDeptAndQtys()
-        await this.getByDeptAndPrice()
-        await this.getByTypeAndPrice()
-        await this.getByTypeAndQtys()
-        await this.getByLocationAndQtys() 
-        await this.getByLocationAndPrice()
-
-        await this.getInvintoryRecordQtys()
-        await this.getInvintoryRecordPrices()
+        await Promise.all([
+            this.getByDeptAndQtys(),
+            this.getByDeptAndPrice(),
+            this.getByTypeAndPrice(),
+            this.getByTypeAndQtys(),
+            this.getByLocationAndQtys(),
+            this.getByLocationAndPrice(),
+            this.getInvintoryRecordQtys(),
+            this.getInvintoryRecordPrices(),
+        ])
     }
 
     globalFilter: DashboardReqFilterDto = {
-        deptIds: [],
         placeIds: [],
-        typeIds: [],
+        deptIds: [],
+        typeIds: []
     }
 
     byTypeAndQtysLoading: boolean = false
@@ -110,7 +105,7 @@ export class StockDashboardComponent implements OnInit {
 
         const res = await this.runQueryData(dataQuery)
 
-        const qtys = transformDataNoDate(res, 'column', false, 'typeName', 'qtys')
+        const qtys = transformDataNoDate(res, 'column', false, 'typeName', 'totalQty')
         const qtysDataSet = qtys[0].dataPoints
 
         this.byTypeAndQtys = {
@@ -144,10 +139,10 @@ export class StockDashboardComponent implements OnInit {
 
         const res = await this.runQueryData(dataQuery)
 
-        const cost = transformDataNoDate(res, 'column', false, 'typeName', 'costs')
+        const cost = transformDataNoDate(res, 'column', false, 'typeName', 'totalCost')
         const costDataSet = cost[0].dataPoints
 
-        const retail = transformDataNoDate(res, 'column', false, 'typeName', 'price')
+        const retail = transformDataNoDate(res, 'column', false, 'typeName', 'totalPrice')
         const retailDataSet = retail[0].dataPoints
 
         this.byTypeAndPrice = {
@@ -186,7 +181,7 @@ export class StockDashboardComponent implements OnInit {
         }
 
         const res = await this.runQueryData(dataQuery)
-        const qtys = transformDataNoDate(res, 'column', false, 'deptName', 'qtys')
+        const qtys = transformDataNoDate(res, 'column', false, 'deptName', 'totalQty')
         const qtysDataSet = qtys[0].dataPoints
 
         this.byDeptAndQtys = {
@@ -221,10 +216,10 @@ export class StockDashboardComponent implements OnInit {
         }
 
         const res = await this.runQueryData(dataQuery)
-        const cost = transformDataNoDate(res, 'column', false, 'deptName', 'costs')
+        const cost = transformDataNoDate(res, 'column', false, 'deptName', 'totalCost')
         const costDataSet = cost[0].dataPoints
 
-        const retail = transformDataNoDate(res, 'column', false, 'deptName', 'price')
+        const retail = transformDataNoDate(res, 'column', false, 'deptName', 'totalPrice')
         const retailDataSet = retail[0].dataPoints
 
         this.byDeptAndPrice = {
@@ -263,7 +258,7 @@ export class StockDashboardComponent implements OnInit {
         }
 
         const res = await this.runQueryData(dataQuery)
-        const qtys = transformDataNoDate(res, 'column', false, 'placeName', 'qtys')
+        const qtys = transformDataNoDate(res, 'column', false, 'placeName', 'totalQty')
         const qtysDataSet = qtys[0].dataPoints
 
         this.byLocationAndQtys = {
@@ -296,10 +291,10 @@ export class StockDashboardComponent implements OnInit {
         }
 
         const res = await this.runQueryData(dataQuery)
-        const cost = transformDataNoDate(res, 'column', false, 'placeName', 'costs')
+        const cost = transformDataNoDate(res, 'column', false, 'placeName', 'totalCost')
         const costDataSet = cost[0].dataPoints
 
-        const retail = transformDataNoDate(res, 'column', false, 'placeName', 'price')
+        const retail = transformDataNoDate(res, 'column', false, 'placeName', 'totalPrice')
         const retailDataSet = retail[0].dataPoints
 
         this.byLocationAndPrice = {
@@ -435,18 +430,18 @@ export class StockDashboardComponent implements OnInit {
             filter: this.globalFilter
         }
 
-        return await postApiWithAuth('/query/product-location', finalQuery)
+        return await postApiWithAuth('/product/product-list/query/data-group-by', finalQuery)
     }
 
     async runInvintoryRecordQueryData(dataQuery: DashboardReqDto) {
         const finalQuery = {
-            dataTypeValue: dataQuery.dataTypeValue,
+            dataType: dataQuery.dataTypeValue,
             filter: {
                 ...this.globalFilter.placeIds && this.globalFilter.placeIds.length > 0 ? { placeIds: this.globalFilter.placeIds } : {}
             }
         }
 
-        return await postApiWithAuth('/query/inventory_records', finalQuery)
+        return await postApiWithAuth('/inventory-record/query', finalQuery)
     }
 //  Department data
     departmentTotal: number = 0
@@ -473,7 +468,7 @@ export class StockDashboardComponent implements OnInit {
             this.departmentTotal = res.length ?? 0;
         
             this.departmentOptions = this.departments.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.deptCode} - ${a.deptName}`,
             }))
     
@@ -508,7 +503,7 @@ export class StockDashboardComponent implements OnInit {
             this.productTypeTotal = res.length ?? 0;
         
             this.productTypeOptions = this.productTypes.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.typeCode} - ${a.typeName}`,
             }))
     
@@ -544,7 +539,7 @@ export class StockDashboardComponent implements OnInit {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode}`,
             }))
     

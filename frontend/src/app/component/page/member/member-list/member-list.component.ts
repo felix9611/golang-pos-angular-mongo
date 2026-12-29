@@ -1,7 +1,7 @@
 import { Component } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { deleteApiWithAuth, getApiWithAuth, postApiWithAuth } from '../../../../../tool/httpRequest-auth'
+import { getApiWithAuth, postApiWithAuth } from '../../../../../tool/httpRequest-auth'
 import { NzTableModule } from 'ng-zorro-antd/table'
 import { NzButtonModule } from 'ng-zorro-antd/button'
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
@@ -48,10 +48,10 @@ export class MemberListComponent {
             console.log(answer)
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                  // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
@@ -117,13 +117,13 @@ export class MemberListComponent {
     }
 
     async goToVoid() {
-        const res = await await deleteApiWithAuth(`/member/member-list/void/${this.handleId}`)
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Delete successful!')
-            this.closeRemoveDialog()
+        const res = await await getApiWithAuth(`/member/member-list/remove/${this.handleId}`)
+        if (res.message) {
+            this.message.info(res.message)
             this.loadMemberLists()
+            this.removeDialog = true
+        } else {
+            this.message.error(res.error)
         }
     }
 

@@ -16,9 +16,8 @@ import { UserStoreService } from '../../../../../state/user.service'
 import { findMenuItem } from '../../../tool-function'
 import { Subscription } from 'rxjs'
 import { NzMessageService } from 'ng-zorro-antd/message'
-import { ReturnInvoiceListRequestDto } from './interface'
+import { InvoiceListRequestDto } from './interface'
 import { DownloadExcelDataComponent } from '../../../components/download-excel-component/download-excel-data-component.component'
-import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
 
 @Component({
     // selector: 'app-footer',
@@ -34,15 +33,14 @@ import { FilterListApiSmall, ListOption } from '../../../components/filter-list-
         NzInputModule, 
         NzPaginationModule,
         NzDatePickerModule,
-        DownloadExcelDataComponent,
-        FilterListApiSmall 
+        DownloadExcelDataComponent
     ],
     templateUrl: './return-invoice-list.component.html',
     styleUrl: './return-invoice-list.component.css',
 })
 export class ReturnInvoiceListComponent {
     private rightSubscription: Subscription
-    private userRightSubscription: Subscription
+   // private userRightSubscription: Subscription
     constructor(
         private routeTo: Router,
         private userStoreService: UserStoreService,
@@ -53,22 +51,15 @@ export class ReturnInvoiceListComponent {
             console.log(answer)
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                  // keep default value
             }
 
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
             this.preLoadExcelSetting()
-        })
-
-        this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
-            this.superAdmin = data.superAdmin
-            if (data.superAdmin || data.manager) {
-                this.searchForm.returnLocationIds = data.placeIds
-            }
         })
     }
 
@@ -78,12 +69,6 @@ export class ReturnInvoiceListComponent {
         }
     }
 
-    ngOnInit() {
-        this.loadInvoiceLists()
-    }
-
-    superAdmin: boolean = false
-
     excelFileSetting: any = {
         code: ''
     }
@@ -91,12 +76,10 @@ export class ReturnInvoiceListComponent {
     dbFieldList: string[] = []
     excelFieldList: string[] = []
 
-    searchForm: ReturnInvoiceListRequestDto = {
+    searchForm: InvoiceListRequestDto = {
         page: 1,
         limit: 10,
-        invoiceNumber: '',
-        caseNumber: '',
-        returnLocationIds: [],
+        number: '',
         dateRange: []
     }
 
@@ -113,6 +96,12 @@ export class ReturnInvoiceListComponent {
     editFormDialog: boolean = false
     removeDialog: boolean = false
     handleId: string = ''
+
+    ngOnInit() {
+        this.searchForm.page = 1
+        this.searchForm.limit = 10
+        this.loadInvoiceLists()
+    }
 
     async loadInvoiceLists() {
         const res = await postApiWithAuth('/return-invoice/list', this.searchForm)
@@ -142,41 +131,5 @@ export class ReturnInvoiceListComponent {
         const res = await getApiWithAuth(`/sys/excel-field-match/code/${this.excelFileSetting.code}`)
         this.dbFieldList = res.fieldLists.map((item: any) => item.dbFieldName)
         this.excelFieldList = res.fieldLists.map((item: any) => item.excelFieldName)
-    }
-    // Location data
-    placeTotal: number = 0
-    places: any = []
-    placeOptions: ListOption[] = [];
-    placeSearchForm: any = {
-        placeCode: '',
-        placeName: '',
-        page: 1,
-        limit: 10
-    }
-    loadPlaceLists = async (
-        url: string,
-        body: Record<string, unknown>,
-    ): Promise<ListOption[]> => {
-        const payload = {
-          ...this.placeSearchForm,
-          ...body,
-        }
-    
-        try {
-            const res = await postApiWithAuth(url, payload);
-        
-            this.places = res ?? [];
-            this.placeTotal = res.length ?? 0;
-        
-            this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
-                label: `${a.placeCode} - ${a.placeName}`,
-            }))
-    
-            return this.placeOptions
-        } catch (error) {
-            this.message.error('API request failed')
-            throw error
-        }
     }
 }

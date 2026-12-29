@@ -18,18 +18,12 @@ export class DownloadExcelDataComponent {
 
     async downloadExcelData() {
         let resultData: any = {}
-
-        if (this.filterSet.page && this.filterSet.limit) {
-            delete this.filterSet.page
-            delete this.filterSet.limit
-        }
-
-        console.log(this.filterSet)
+        const { page, limit, ...payload } = this.filterSet ?? {}
 
         if (this.dataMode === 'get') {
             resultData = await getApiWithAuth(this.downloadDataApiPath)
         } else if (this.dataMode === 'post') {
-            resultData = await postApiWithAuth(this.downloadDataApiPath, this.filterSet)
+            resultData = await postApiWithAuth(this.downloadDataApiPath, payload)
         } else {
             console.error('dataMode is not valid')
         }

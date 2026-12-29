@@ -12,14 +12,13 @@ import { UserStoreService } from './user.service'
 export class AuthGuard implements CanActivate {
   constructor(private userStoreService: UserStoreService, private router: Router) {}
 
-  canActivate(): boolean {
-    if (!this.userStoreService.isAuthenticated()) {
-        this.router.navigate(['/login'])
-        return false
-    } else {
-      return true
+  async canActivate(): Promise<boolean> {
+    const ok = await this.userStoreService.isAuthenticated()
+    if (!ok) {
+      this.router.navigate(['/login'])
+      return false
     }
-    
+    return true
   }
 }
 

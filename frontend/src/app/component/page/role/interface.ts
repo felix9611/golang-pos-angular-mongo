@@ -1,5 +1,5 @@
 export interface RoleForm {
-    id?: string,
+    _id?: string,
     name: string
     code: string
     remark: string

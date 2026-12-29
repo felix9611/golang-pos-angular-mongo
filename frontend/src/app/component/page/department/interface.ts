@@ -1,5 +1,5 @@
 export interface DepartmentForm {
-    id?: string,
+    _id?: string,
     deptCode: string,
     deptName: string
     remark: string

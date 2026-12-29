@@ -51,10 +51,10 @@ export class ProductTypeComponent {
             const answer = findMenuItem(data, 'Product Type', 'product-type')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                 // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
@@ -83,7 +83,7 @@ export class ProductTypeComponent {
     }
 
     editForm: LocationForm = {
-        id: '',
+        _id: '',
         typeCode: '',
         typeName: '',
         typeOtherName: '',
@@ -103,17 +103,17 @@ export class ProductTypeComponent {
     }
 
     async submitForm() {
-        const url = this.editForm.id === '' ? '/product/product-type/create' : `/product/product-type/update`
+        const url = this.editForm._id === '' ? '/product/product-type/create' : `/product/product-type/update`
 
         const res = await postApiWithAuth(url, {
             
             ...this.editForm,
-            ...this.editForm.id ? { _id: this.editForm.id} : {},
+            ...this.editForm._id ? { _id: this.editForm._id} : {},
         })
 
         if (res.error) {
             this.message.error(res.error)
-        } else if (res.InsertedID || !res.error) {
+        } else if (res.matchedCount === 1 || !res.error) {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadLocationLists()
@@ -132,7 +132,7 @@ export class ProductTypeComponent {
 
     closeDialog() {
         this.editForm = {
-            id: '',
+            _id: '',
             typeCode: '',
             typeName: '',
             typeOtherName: '',
@@ -153,15 +153,16 @@ export class ProductTypeComponent {
     }
 
     async handleRemove() {
-        const url = `/product/product-type/void/${this.handleRemoveId}`
+        const url = `/product/product-type/remove/${this.handleRemoveId}`
 
-        const res: any = await deleteApiWithAuth(url)
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Delete successful!')
-            this.closeRemoveDialog()
+        const res: any = await getApiWithAuth(url)
+
+        if (res.message) {
+            this.message.info(res.message)
             this.loadLocationLists()
+            this.closeRemoveDialog()
+        } else {
+            this.message.error(res.error)
         }
     }
 
@@ -172,9 +173,13 @@ export class ProductTypeComponent {
 
     async getOneData(id:string) {
         const res = await getApiWithAuth(`/product/product-type/one/${id}`)
-        this.editForm = res
-        this.okText = 'Update'
-        this.showDialog()
+        if (res.error) {
+            this.message.error(res.error)
+        } else {
+            this.editForm = res
+            this.okText = 'Update'
+            this.showDialog()
+        }
     }
 
     excelFileSetting: any = {

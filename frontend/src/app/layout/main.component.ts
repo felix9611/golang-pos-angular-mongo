@@ -13,15 +13,19 @@ import { UserStoreService } from '../../state/user.service'
     encapsulation: ViewEncapsulation.None
 })
 export class MainComponent {
-    constructor(private userStoreService: UserStoreService) {
-        this.userStoreService.loadUserInfo()
-        this.userStoreService.loadMenus()
-        this.userStoreService.loadMenuRoles()
+    constructor(private userStoreService: UserStoreService) {}
+    isCollapsed = false
+
+    async ngOnInit() {
+        await this.userStoreService.loadUserInfo()
+        await Promise.all([
+            this.userStoreService.loadMenus(),
+            this.userStoreService.loadMenuRoles(),
+        ])
     }
-    isCollapsed = false;
 
     toggleSidebar() {
-        this.isCollapsed = !this.isCollapsed;
+        this.isCollapsed = !this.isCollapsed
     }
 
 }

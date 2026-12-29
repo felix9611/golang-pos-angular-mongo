@@ -1,5 +1,5 @@
 export interface LocationForm {
-    id?: string,
+    _id?: string,
     typeCode: string
     typeName: string
     typeOtherName: string

@@ -107,8 +107,8 @@
                                 </thead>
                                 <tbody>
                                     <tr *ngFor="let data of invoiceDetail.invoiceItems">
-                                        <td>{{data.product.productCode}}</td>
-                                        <td>{{data.product.productName}}</td>
+                                        <td>{{data.product?.productCode}}</td>
+                                        <td>{{data.product?.productName}}</td>
                                         <td>{{data.qty}}</td>
                                         <td>${{data.price}}</td>
                                         <td>{{data.taxRate * 100 || 0}}%</td>
@@ -141,7 +141,7 @@
                         <label class="lg:col-span-2">Remark
                             <textarea
                                 class="[font:inherit]"
-                                [(ngModel)]="invoiceDetail.remark"
+                                [(ngModel)]="returnInvoiceForm.returnDatail"
                                 rows="2"
                             ></textarea>
                         </label>
@@ -154,8 +154,8 @@
                                 [postApi]="loadPlaceLists"
                                 [multiple]="false"
                                 [searchDataKey]="['placeCode', 'placeName']"
-                                [(singleValue)]="invoiceDetail.locationId"
-                                (singleValueChange)="invoiceDetail.locationId"
+                                [(singleValue)]="returnInvoiceForm.returnLocationId"
+                                (singleValueChange)="returnInvoiceForm.returnLocationId = $event"
                             />
                         </label>
                         <label>Return Method
@@ -221,7 +221,9 @@
                             <input
                                 type="number"
                                 class="[font:inherit]"
-                                [(ngModel)]="itemSubmitForm.qty"
+                                [ngModel]="itemSubmitForm.qty"
+                                min="1"
+                                [max]="maxQty"
                                 (ngModelChange)="qtyChanged($event)"
                                 step="1"
                             />
@@ -245,11 +247,11 @@
                             </div>
                         </div>
                     </div>
-                    <div class="py-1 overflow-auto">
+                    <div class="py-2 overflow-auto">
                         <div class="py-3 lg:col-span-2">
                             <div class="text-center text-[1.5rem] font-bold py-2">Return Items</div>
                                 <nz-table
-                                    [nzData]="invoiceDetail.invoiceItems"
+                                    [nzData]="returnInvoiceForm.returnItems"
                                     #dataTable
                                     nzFrontPagination="false"
                                 >
@@ -265,8 +267,8 @@
                                     </thead>
                                     <tbody>
                                         <tr *ngFor="let data of returnInvoiceForm.returnItems; index as i;">
-                                            <td>{{data.product.productCode}}</td>
-                                            <td>{{data.product.productName}}</td>
+                                            <td>{{data.product?.productCode}}</td>
+                                            <td>{{data.product?.productName}}</td>
                                             <td>{{data.qty}}</td>
                                             <td>${{data.price}}</td>
                                             <td>${{data.taxAmount}}</td>
@@ -275,11 +277,11 @@
                                     </tbody>
                                 </nz-table>
                             </div>
-                        </div>
-                        <div 
-                            (click)="submitForm()" 
-                            class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
-                                Submit
+                            <div 
+                                (click)="submitForm()" 
+                                class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
+                                    Submit
+                            </div>
                         </div>
                     </div>
                 </section>

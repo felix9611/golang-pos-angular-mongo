@@ -140,7 +140,7 @@
 
   @if (view() === 'board') {
     <section
-      class="board grid [grid-template-columns:repeat(4,_minmax(225px,_1fr))] gap-[17px] m-[0_37px] [align-items:start] overflow-x-auto min-h-[530px] [padding-bottom:12px] min-[1500px]:gap-[22px] max-[1150px]:m-[0_24px] max-[1150px]:[grid-template-columns:repeat(4,_250px)] max-[760px]:m-[0] max-[760px]:[grid-template-columns:none] max-[760px]:p-[0_16px_18px] max-[760px]:[grid-auto-flow:column] max-[760px]:[grid-auto-columns:min(86vw,_380px)] max-[760px]:gap-[14px] max-[760px]:min-h-[0] max-[760px]:[scroll-snap-type:x_proximity] max-[760px]:[scroll-padding-inline:16px] max-[760px]:[overscroll-behavior-x:contain] max-[760px]:[-webkit-overflow-scrolling:touch] max-[760px]:[scrollbar-width:thin] max-[760px]:[scrollbar-color:#c2b4d9_#f1edf7]"
+      class="board grid [grid-template-columns:repeat(5,_minmax(225px,_1fr))] gap-[17px] m-[0_37px] [align-items:start] overflow-x-auto min-h-[530px] [padding-bottom:12px] min-[1500px]:gap-[22px] max-[1150px]:m-[0_24px] max-[1150px]:[grid-template-columns:repeat(5,_250px)] max-[760px]:m-[0] max-[760px]:[grid-template-columns:none] max-[760px]:p-[0_16px_18px] max-[760px]:[grid-auto-flow:column] max-[760px]:[grid-auto-columns:min(86vw,_380px)] max-[760px]:gap-[14px] max-[760px]:min-h-[0] max-[760px]:[scroll-snap-type:x_proximity] max-[760px]:[scroll-padding-inline:16px] max-[760px]:[overscroll-behavior-x:contain] max-[760px]:[-webkit-overflow-scrolling:touch] max-[760px]:[scrollbar-width:thin] max-[760px]:[scrollbar-color:#c2b4d9_#f1edf7]"
       cdkDropListGroup
     >
       @for (col of columns; track col.id) {
@@ -224,7 +224,7 @@
                         class="mini-track h-[3px] [background:#efedf6] rounded-[10px] overflow-hidden [margin-top:7px] [&_i]:block [&_i]:h-[100%] [&_i]:[background:#a58bd9] [&_i]:rounded-[10px] [&_.complete]:[background:#9ac3ad] max-[760px]:h-[5px] max-[760px]:[margin-top:9px]"
                       >
                         <i
-                          [style.width.%]="job.checklistsCount ? (job.checklistsFinishedCount / job.checklistsCount) * 100 : 0"
+                          [style.width.%]="job.checklistsFinishedCount ? (job.checklistsFinishedCount / job.checklistsCount) * 100 : 0"
                           [class.complete]="job.checklistsFinishedCount === job.checklistsCount"
                         ></i>
                       </div>
@@ -243,8 +243,8 @@
                   >
                     <span
                       class="date text-[8px] text-[#a49cad] whitespace-nowrap [&.finished]:text-[#8ab4a0] min-[1500px]:text-[9px] max-[760px]:text-[12px] max-[760px]:text-[#8a7a98]"
-                      [class.finished]="job.status === 4"
-                      >{{ job.status === 4 ? '✓' : '◷' }}
+                      [class.finished]="job.status === 5"
+                      >{{ job.status === 5 ? '✓' : '◷' }}
                       {{ job.jobEndDate ? (job.jobEndDate | date: 'MM/dd/yyyy') : 'Date Not set' }}</span
                     >
                     <div
@@ -261,7 +261,7 @@
                       >
                         @for (id of $any(job).users; track id) {
                           <span [class]="'avatar tiny member-' + id">
-                            @if (!id && !id.avatarBase64) {
+                            @if (!id?.avatarBase64) {
                             <span [class]="'avatar tiny member-' + id">{{ id.username }}</span>
                           } @else {
                             <img class="rounded-full w-[1.2rem]" [src]="id.avatarBase64" />
@@ -378,11 +378,13 @@
       </table>
     </div>
   }
-  <footer
-    class="page-footer flex justify-between text-[#b3afc0] text-[9px] m-[20px_38px_24px] max-[760px]:m-[18px_16px] max-[760px]:text-[11px] max-[760px]:leading-[1.8] max-[760px]:[&_>_span:last-child]:hidden"
-  >
-    <span>No tasks found.</span>
-  </footer>
+  @if (jobs.length === 0) {
+    <footer
+      class="page-footer flex justify-between text-[#b3afc0] text-[9px] m-[20px_38px_24px] max-[760px]:m-[18px_16px] max-[760px]:text-[11px] max-[760px]:leading-[1.8] max-[760px]:[&_>_span:last-child]:hidden"
+    >
+      <span>No tasks found.</span>
+    </footer>
+  }
 </div>
 @if (selected; as job) {
   <div
@@ -463,13 +465,13 @@
                 <select [(ngModel)]="job.category">
                   <option [ngValue]="'General'">General</option>
                   <option [ngValue]="'User'">User</option>
-                  <option [ngValue]="'Operations'"]>Operations</option>
-                  <option [ngValue]="'Products'"]="">Product</option>
-                  <option [ngValue]="'Stock_Management'"]>Stock Management</option>
-                  <option [ngValue]="'Sales'"]>Sales</option>
-                  <option [ngValue]="'Support'"]>Support</option>
-                  <option [ngValue]="'Invoice'"]>Invoice</option>
-                  <option [ngValue]="'Other'"]>Other</option>
+                  <option [ngValue]="'Operations'">Operations</option>
+                  <option [ngValue]="'Products'">Product</option>
+                  <option [ngValue]="'Stock_Management'">Stock Management</option>
+                  <option [ngValue]="'Sales'">Sales</option>
+                  <option [ngValue]="'Support'">Support</option>
+                  <option [ngValue]="'Invoice'">Invoice</option>
+                  <option [ngValue]="'Other'">Other</option>
                 </select>
               </label>
               <label>Status
@@ -505,7 +507,7 @@
                   [(ngModel)]="job.jobTimeRemain"
                   placeholder="For example: 4 hours" />
               </label>
-              <label>Tags (comma-separated)
+              <label>Labels (comma-separated)
                 <input
                   class="[font:inherit]"
                   [(ngModel)]="labelText"
@@ -551,7 +553,7 @@
 
           @if (tab === 'checks') {
           <h3>
-            Check List <small>{{ countDone(job) }} / {{ job.checkLists.length }}</small>
+            Check List <small>{{ countDone(job) }} / {{ countAllDone(job) }}</small>
           </h3>
           @if (job.checkLists && job.checkLists.length) {
             @for (item of job.checkLists; track $index) {
@@ -701,7 +703,7 @@
                 </span>
                 <app-filter-list-api
                   label="Department"
-                  [apiUrl]="'/sys/department/filter/list'"
+                  [apiUrl]="'/sys/department/list'"
                   [requestBody]="deptSearchForm"
                   [postApi]="loadDeptLists"
                   [multiple]="false"
@@ -778,7 +780,7 @@
                 </span>
                 <app-filter-list-api
                     label="Stock Take"
-                    [apiUrl]="'/stock-take/list'"
+                    [apiUrl]="'/product/stock-take/list'"
                     [requestBody]="stockTakeSearchForm"
                     [postApi]="loadStockTakeLists"
                     [multiple]="false"
@@ -832,7 +834,7 @@
       
         </div>
         <footer class="modal-footer p-[17px_28px] [background:#fcfbfe] [border-top:1px_solid_#eee9f5] flex justify-between [flex-shrink:0] [&_>_div]:flex [&_>_div]:gap-[9px] max-[760px]:p-[12px_16px_calc(12px_+_env(safe-area-inset-bottom,_0px))] max-[760px]:gap-[10px] max-[760px]:[&_>_div]:gap-[8px] max-[760px]:[&_.primary]:[padding-inline:14px] max-[760px]:[&_.secondary]:[padding-inline:14px] max-[360px]:flex-wrap max-[360px]:[&_>_div]:[flex:1] max-[360px]:[&_>_div]:justify-end">
-        @if (!(yourUserData.manager || yourUserData.superAdmin) && selected.status < 3) {
+        @if (!(yourUserData.manager || yourUserData.superAdmin) && selected.status < 3 && job._id) {
           <button
             class="danger [font:inherit] cursor-pointer [transition:background_0.15s,_transform_0.15s] text-[inherit] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-default [&:focus-visible]:[outline:3px_solid_#b7acf7] [&:focus-visible]:[outline-offset:3px] [&:hover]:[filter:brightness(0.97)] [background:none] [border:0] text-[#be8f9c] text-[11px]"
             (click)="remove()"
@@ -861,7 +863,7 @@
           >
             Save
           </button>
-        } @else if (yourUserData.manager || yourUserData.superAdmin) {
+        } @else if ((yourUserData.manager || yourUserData.superAdmin) && job._id) {
           <button
             class="primary [font:inherit] cursor-pointer [transition:background_0.15s,_transform_0.15s] text-[inherit] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-default [&:focus-visible]:[outline:3px_solid_#b7acf7] [&:focus-visible]:[outline-offset:3px] [&:hover]:[filter:brightness(0.97)] [border:1px_solid_#7960cc] [background:#8064d4] text-[#fff] rounded-[7px] p-[10px_15px] font-[500] [box-shadow:0_3px_5px_#8064d412] whitespace-nowrap [&_span]:text-[11px]"
             (click)="save()"

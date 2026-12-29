@@ -12,19 +12,16 @@ import { NzModalModule } from 'ng-zorro-antd/modal'
     styleUrls: ['./qr-code.component.scss']
 })
 export class QRcodeComponent implements OnInit{
-    constructor(
-        private resolver: ComponentFactoryResolver
-    ) {}
+    constructor() {}
     ngOnInit(): void {
         // this.createHtml()
     }
 
     @Input() qrCodeString!: string
     @Input() isOpen!: boolean
-    @Input() randomHtml: string = '<div>123</div>'
     @Input() widthInBox: string = '400px'
+    @Input() details: { label: string; value: string; }[] = []
     @Output() isOpenChange = new EventEmitter<boolean>()
-    @ViewChild('container', { read: ViewContainerRef }) container!: ViewContainerRef
 
     closeDialog() {
         this.isOpen = false

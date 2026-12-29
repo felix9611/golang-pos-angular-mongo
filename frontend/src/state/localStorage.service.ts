@@ -19,4 +19,11 @@ export class LocalStorageService {
     }
     return null
   }
+
+  removeItem(key: string): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(key)
+    }
+    return null
+  }
 }

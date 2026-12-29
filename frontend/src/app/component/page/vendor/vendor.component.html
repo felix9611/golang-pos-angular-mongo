@@ -1,6 +1,6 @@
 <div class="bg-white px-[2rem]">
     @if (userRightInside.read) {
-        <div class="p-1">
+        <div class="p-1  lg:p-6">
             <div class="grid lg:grid-cols-13 gap-2 py-5">
                 <div class="lg:col-span-1">
                     <input class="h-full" nz-input type="text" id="name" name="name" placeholder="Input Name/Code" [(ngModel)]="searchForm.name" />
@@ -84,14 +84,14 @@
                                     <div class="flex gap-3">
                                         @if (userRightInside.update) {
                                             <div
-                                                (click)="getOneData(data.id)" 
+                                                (click)="getOneData(data._id)" 
                                                 class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
                                                 Edit
                                             </div>
                                         }   
                                         @if (userRightInside.delete) {
                                             <div
-                                                (click)="handleRomeve(data.id)"
+                                                (click)="handleRomeve(data._id)"
                                                 class="w-[100px] bg-[#FFA8A8] hover:bg-[#EC7272] border-1 border-[#CB0000] text-[#CB0000] text-center p-1 rounded-lg">
                                                 Delete
                                             </div>

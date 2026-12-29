@@ -25,5 +25,5 @@ export interface CreateReturnInvoiceDto {
 }
 
 export interface UpdateReturnInvoiceDto extends CreateReturnInvoiceDto {
-    id: string
+    _id: string
 }

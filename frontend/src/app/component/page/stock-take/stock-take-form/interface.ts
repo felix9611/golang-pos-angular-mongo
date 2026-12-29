@@ -29,7 +29,7 @@ export interface StockTakeFormEdit {
     stockTakeItems: any
     createdTime: string
     finishTime?: string
-    id: string
+    _id: string
     createBy: string
     status: number
 }

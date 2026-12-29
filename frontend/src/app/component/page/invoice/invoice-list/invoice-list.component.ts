@@ -1,7 +1,7 @@
 import { Component } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { deleteApiWithAuth, getApiWithAuth, postApiWithAuth } from '../../../../../tool/httpRequest-auth'
+import { getApiWithAuth, postApiWithAuth } from '../../../../../tool/httpRequest-auth'
 import { NzTableModule } from 'ng-zorro-antd/table'
 import { NzButtonModule } from 'ng-zorro-antd/button'
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
@@ -18,8 +18,7 @@ import { Subscription } from 'rxjs'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { InvoiceListRequestDto } from './interface'
 import { DownloadExcelDataComponent } from '../../../components/download-excel-component/download-excel-data-component.component'
-import { ListOption } from '../../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
 
 @Component({
     // selector: 'app-footer',
@@ -54,10 +53,10 @@ export class InvoiceListComponent {
             console.log(answer)
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                  // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
@@ -81,14 +80,14 @@ export class InvoiceListComponent {
         }
     }
 
-    superAdmin: boolean = false
-
     excelFileSetting: any = {
         code: ''
     }
 
     dbFieldList: string[] = []
     excelFieldList: string[] = []
+    
+    superAdmin: boolean = false
 
     searchForm: InvoiceListRequestDto = {
         page: 1,
@@ -113,7 +112,17 @@ export class InvoiceListComponent {
     handleId: string = ''
 
     ngOnInit() {
+        this.searchForm.page = 1
+        this.searchForm.limit = 10
         this.loadInvoiceLists()
+        this.loadLocationList()
+    }
+
+    placeLists: any[] = []
+    async loadLocationList() {
+        if (this.superAdmin === true) {
+            this.placeLists = await getApiWithAuth('/base/location/getAll')
+        }
     }
 
     async loadInvoiceLists() {
@@ -145,13 +154,13 @@ export class InvoiceListComponent {
     }
 
     async goToVoid() {
-        const res = await await deleteApiWithAuth(`/invoice/void/${this.handleId}`)
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Void successful!')
-            this.closeRemoveDialog()   
+        const res = await await getApiWithAuth(`/invoice/void/${this.handleId}`)
+        if (!res.error) {
+            this.message.info(res.message)
             this.loadInvoiceLists()
+            this.removeDialog = false
+        } else {
+            this.message.error(res.error)
         }
     }
 
@@ -186,7 +195,7 @@ export class InvoiceListComponent {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode}`,
             }))
     

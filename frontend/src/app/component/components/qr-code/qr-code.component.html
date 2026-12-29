@@ -11,7 +11,13 @@
         <ng-container *nzModalContent>
             <div>
                 <qrcode [qrdata]="qrCodeString" [width]="256" [errorCorrectionLevel]="'M'" />
-                <div [innerHTML]="randomHtml"></div>
+                <div class="px-3 text-left grid grid-cols-1">
+                    @for (item of details; track item.label) {
+                        <div>
+                            <span class="font-bold">{{ item.label }}:</span> {{ item.value }}
+                        </div>
+                    }
+                </div>
                 
             </div>
         </ng-container>

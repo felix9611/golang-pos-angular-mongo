@@ -51,16 +51,15 @@ export class LocationComponent {
             const answer = findMenuItem(data, 'Location', 'location')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                 // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
             this.preLoadExcelSetting()
         })
-                    
     }
     
     ngOnDestroy() {
@@ -68,8 +67,6 @@ export class LocationComponent {
             this.rightSubscription.unsubscribe()
         }
     }
-    
-    
 
     userRightInside: any = {
         read: false,
@@ -85,7 +82,7 @@ export class LocationComponent {
     }
 
     editForm: LocationForm = {
-        id: '',
+        _id: '',
         placeCode: '',
         placeName: '',
         placeOtherName: '',
@@ -110,38 +107,36 @@ export class LocationComponent {
         this.loadLocationLists()
     }
 
+    async submitForm() {
+        const url = this.editForm._id === '' ? '/base/location/create' : `/base/location/update`
+
+        const res = await postApiWithAuth(url, {
+            ...this.editForm,
+            ...this.editForm._id ? { _id: this.editForm._id} : {},
+        })
+
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (res.matchedCount === 1 || !res.error) {
+            this.message.success('Save successful!')
+            this.closeDialog()
+            this.loadLocationLists()
+        }
+    }
+
     async loadLocationLists() {
         const res = await postApiWithAuth('/base/location/list', this.searchForm)
         this.dataLists = res.lists
         this.totals = res.total
     }
 
-
-    async submitForm() {
-        const url = this.editForm.id === '' ? '/base/location/create' : `/base/location/update`
-
-        const res = await postApiWithAuth(url, {
-            
-            ...this.editForm,
-            ...this.editForm.id ? { _id: this.editForm.id} : {},
-        })
-
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Save successful!')
-            this.closeDialog()
-            this.loadLocationLists()
-        }
-    }
-    
     showDialog() {
         this.editFormDialog = true
     }
 
     closeDialog() {
         this.editForm = {
-            id: '',
+            _id: '',
             placeCode: '',
             placeName: '',
             placeOtherName: '',
@@ -153,7 +148,6 @@ export class LocationComponent {
             fax: '',
             remark: ''
         }
-            
         this.okText = 'Create'
         this.editFormDialog = false
     }
@@ -168,16 +162,15 @@ export class LocationComponent {
     }
 
     async handleRemove() {
-        const url = `/base/location/void/${this.handleRemoveId}`
+        const url = `/base/location/remove/${this.handleRemoveId}`
+        const res: any = await getApiWithAuth(url)
 
-        const res: any = await deleteApiWithAuth(url)
-
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Delete successful!')
-            this.closeRemoveDialog()
+        if (res.message) {
+            this.message.info(res.message)
             this.loadLocationLists()
+            this.closeRemoveDialog()
+        } else {
+            this.message.error(res.error)
         }
     }
 
@@ -188,9 +181,13 @@ export class LocationComponent {
 
     async getOneData(id:string) {
         const res = await getApiWithAuth(`/base/location/one/${id}`)
-        this.editForm = res
-        this.okText = 'Update'
-        this.showDialog()
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
+            this.editForm = res
+            this.okText = 'Update'
+            this.showDialog()
+        }
     }
 
     excelFileSetting: any = {
@@ -204,5 +201,4 @@ export class LocationComponent {
         this.dbFieldList = res.fieldLists.map((item: any) => item.dbFieldName)
         this.excelFieldList = res.fieldLists.map((item: any) => item.excelFieldName)
     }
-
 }

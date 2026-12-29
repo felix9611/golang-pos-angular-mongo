@@ -11,11 +11,10 @@ import { NzTableModule } from 'ng-zorro-antd/table'
 import { MatIconModule } from '@angular/material/icon'
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker'
 import moment from 'moment'
-import { UserStoreService } from '../../../../../state/user.service'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { Subscription } from 'rxjs'
-import { ListOption } from '../../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
+import { UserStoreService } from '../../../../../state/user.service'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
 
 
 @Component({
@@ -38,15 +37,15 @@ export class InvoiceDetailComponent implements OnInit {
     constructor(
         private route: ActivatedRoute,
         private routeTo: Router,
-        private userStoreService: UserStoreService,
         private message: NzMessageService,
+        private userStoreService: UserStoreService,
     ) {
         this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
             this.superAdmin = data.superAdmin
         })
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         if (this.userStoreService.user$) {
             this.userRightSubscription.unsubscribe()
         }
@@ -63,14 +62,16 @@ export class InvoiceDetailComponent implements OnInit {
     superAdmin: boolean = false
 
     async getDetail(id: string) {
-        const res = await getApiWithAuth(`/invoice/one/${id}`)
-        if (res.error) {
-            this.message.error(res.error)
-        } else {
-            this.invoiceDetail = res
+        const data = await getApiWithAuth(`/invoice/one/${id}`)
+        if (data.error) {
+            this.message.error(data.error)
+        } else if (!data.error) {
+            this.invoiceDetail = data
             this.invoiceDetail.discount = this.invoiceDetail.discountType === '%' ? this.invoiceDetail.discount * 100 : this.invoiceDetail.discount
+            this.invoiceDetail.createdAt = moment(this.invoiceDetail.createdAt).format('DD-MM-YYYY HH:mm:ss')
         }
     }
+
     invoiceDetail: any = {}
     
     dateFormat(data: string) {
@@ -106,7 +107,7 @@ export class InvoiceDetailComponent implements OnInit {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode} - ${a.placeName}`,
             }))
     
