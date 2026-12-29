@@ -267,7 +267,7 @@ func RegisterSysUserRoutes(rg *gin.RouterGroup, handle *jwt.GinJWTMiddleware) {
 	userGroup := rg.Group("/sys/user", handle.MiddlewareFunc())
 	{
 		userGroup.POST("/create", CreateSysUser)
-		userGroup.POST("/update", UpdateSysUserByID)
+		userGroup.POST("/update-user", UpdateSysUserByID)
 		userGroup.GET("/one/:id", GetSysUsersById)
 		userGroup.DELETE("/:id", InactiveUserByID)
 		userGroup.POST("/list", SysUserLists)

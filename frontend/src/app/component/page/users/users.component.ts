@@ -158,7 +158,7 @@ export class UsersComponent {
     }
 
     async submitForm() {
-        const url = this.editForm._id === '' ? '/sys/user/create-user' : `/sys/user/update-uesr`
+        const url = this.editForm._id === '' ? '/sys/user/create-user' : `/sys/user/update-user`
 
         const res = await postApiWithAuth(url, this.editForm._id? {
             avatarBase64: this.avatarUrl ? this.avatarUrl : this.editForm.avatarBase64,
