@@ -116,8 +116,8 @@ export class UserStoreService {
 
     async verifyToken(): Promise<boolean> {
         try {
-            const result: { status?: boolean } = await getApiWithAuth('/auth/verify-token')
-            return result?.status === true
+            const result: { username?: string } = await getApiWithAuth('/auth/verify-token')
+            return typeof result?.username === 'string' && result.username.length > 0
         } catch {
             return false
         }

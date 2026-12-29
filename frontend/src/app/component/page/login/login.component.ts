@@ -35,8 +35,8 @@ export class LoginComponent implements OnInit{
 
     async login() {
         const res = await postApi('/auth/login', this.loginForm)
-        if (res?.accessToken) {
-            this.userStoreService.setAccessToken(res.accessToken)
+        if (res?.token) {
+            this.userStoreService.setAccessToken(res.token)
             const checkpoint = await this.userStoreService.isAuthenticated()
             if (checkpoint) {
                 await this.userStoreService.loadUserInfo()
