@@ -34,23 +34,17 @@ func CreateSysUser(c *gin.Context) {
 		return
 	}
 
-	if newUser.Key == "" {
+	if user.SuperAdmin == false {
 		c.JSON(403, gin.H{
-			"error": "You haven't right for create user!",
+			"error": "Access denied",
 		})
 	} else {
-		if !user.SuperAdmin {
-			c.JSON(403, gin.H{
-				"error": "Access denied",
-			})
-		} else {
-			id, err := services.CreateSysUser(&newUser.UserData)
-			if err != nil {
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "Create failed"})
-				return
-			}
-			c.JSON(http.StatusCreated, gin.H{"id": id})
+		id, err := services.CreateSysUser(&newUser.UserData)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Create failed"})
+			return
 		}
+		c.JSON(http.StatusCreated, gin.H{"id": id})
 	}
 }
 
@@ -81,13 +75,18 @@ func UpdateSysUserByID(c *gin.Context) {
 			return
 		}
 
+		if len(user.AvatarBase64) > 7*1024*1024 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Image size exceeds 5MB limit"})
+			return
+		}
+
 		result, err := services.UpdateSysUserByID(&user)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update user"})
 			return
 		}
 
-		c.JSON(http.StatusOK, gin.H{"result": result})
+		c.JSON(http.StatusOK, result)
 	}
 }
 
@@ -150,7 +149,7 @@ func InactiveUserByID(c *gin.Context) {
 			return
 		}
 
-		c.JSON(http.StatusOK, gin.H{"result": result})
+		c.JSON(http.StatusOK, result)
 	}
 }
 
@@ -163,19 +162,32 @@ func InactiveUserByID(c *gin.Context) {
 // @Success      200      {object}  dto.SysUserList
 // @Router       /sys/user/list [post]
 func SysUserLists(c *gin.Context) {
-	var pageDto dto.SysUserPageDto
-	if err := c.ShouldBindJSON(&pageDto); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
 		return
 	}
 
-	result, err := services.SysUserList(&pageDto)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get user list"})
-		return
-	}
+	if user.SuperAdmin == true {
+		var pageDto dto.SysUserPageDto
+		if err := c.ShouldBindJSON(&pageDto); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 
-	c.JSON(http.StatusOK, gin.H{"data": result})
+		result, err := services.SysUserList(&pageDto)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get user list"})
+			return
+		}
+
+		c.JSON(http.StatusOK, result)
+	} else {
+		c.JSON(403, gin.H{
+			"error": "Access denied",
+		})
+	}
 }
 
 // @Summary      Update one Sys User Avatar
@@ -187,19 +199,37 @@ func SysUserLists(c *gin.Context) {
 // @Success      200      {object}  dto.GeneralUpdateResponse
 // @Router      /sys/user/user-self/update-avatar [post]
 func SysUserAvatarUpdate(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var avatarDto dto.SysUserAvatarUpdateDto
 	if err := c.ShouldBindJSON(&avatarDto); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	result, err := services.UserUpdateAvatar(avatarDto.Username, avatarDto.PhotoBase)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update avatar"})
+	if len(avatarDto.PhotoBase) > 7*1024*1024 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Image size exceeds 5MB limit"})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"result": result})
+	if avatarDto.Username == user.Username {
+		result, err := services.UserUpdateAvatar(avatarDto.Username, avatarDto.PhotoBase)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update avatar"})
+			return
+		}
+
+		c.JSON(http.StatusOK, result)
+	} else {
+		c.JSON(403, gin.H{
+			"error": "Not is same one user!",
+		})
+	}
 }
 
 // @Summary      Update one Sys User Password
@@ -211,19 +241,26 @@ func SysUserAvatarUpdate(c *gin.Context) {
 // @Success      200      {object}  dto.GeneralUpdateResponse
 // @Router      /sys/user/user-self/update-password [post]
 func SysUserPasswordUpdate(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var passwordDto dto.SysUserUpdatePasswordDto
 	if err := c.ShouldBindJSON(&passwordDto); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	result, err := services.UpdateUserPassword(passwordDto.Username, passwordDto.NewPassword)
+	result, err := services.UpdateUserPassword(user.Username, passwordDto.NewPassword)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update password"})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"result": result})
+	c.JSON(http.StatusOK, result)
 }
 
 func RegisterSysUserRoutes(rg *gin.RouterGroup, handle *jwt.GinJWTMiddleware) {
