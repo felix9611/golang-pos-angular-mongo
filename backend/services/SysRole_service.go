@@ -14,17 +14,13 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func GetSysRolesCollection() *mongo.Collection {
-	collection := config.GetCollection("sys_roles")
-	return collection
-}
-
 func CreateSysRole(role *models.SysRoles) (interface{}, error) {
-	collection := GetSysRolesCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_roles")
 
 	filter := bson.M{"status": 1, "name": role.Name}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	count, err := collection.CountDocuments(ctx, filter)
 
@@ -50,17 +46,18 @@ func CreateSysRole(role *models.SysRoles) (interface{}, error) {
 
 		_, err := collection.InsertOne(ctx, role)
 		if err != nil {
-			return gin.H{"error": "Create Role Failed"}, err
+			return gin.H{"error": "failed to create role"}, err
 		}
-
+		CreateActionRecord("Role Create", "CREATE", "System Role", role, "Success")
 		return role, nil
 	} else {
-		return gin.H{"error": "Role with the same name already exists"}, nil
+		CreateActionRecord("Role Create", "CREATE", "System Role", role, "Failed")
+		return gin.H{"error": "this role already exists"}, nil
 	}
 }
 
 func GetAllRoles() (interface{}, error) {
-	collection := GetSysRolesCollection()
+	collection := config.GetCollection("sys_roles")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -70,6 +67,8 @@ func GetAllRoles() (interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	defer cursor.Close(ctx)
 
 	for cursor.Next(ctx) {
 		var role models.SysRoles
@@ -85,10 +84,11 @@ func GetAllRoles() (interface{}, error) {
 }
 
 func GetOneSysRoleById(id string) (interface{}, error) {
-	collection := GetSysRolesCollection()
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
+	collection := config.GetCollection("sys_roles")
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
 		return nil, err
@@ -101,18 +101,21 @@ func GetOneSysRoleById(id string) (interface{}, error) {
 	}
 
 	if role.Status == 0 {
-		return gin.H{"error": "Role is already voided"}, nil
+		CreateActionRecord("Role View", "VIEW", "System Role", &role, "Failed")
+		return gin.H{"error": "role is voided"}, nil
 	} else {
+		CreateActionRecord("Role View", "VIEW", "System Role", &role, "Success")
 		return &role, nil
 	}
 }
 
 func UpdateRoleById(updateData *models.SysRoles) (interface{}, error) {
-	collection := GetSysRolesCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_roles")
+	//objectID, err := primitive.ObjectIDFromHex(updateData.ID)
 
 	filter := bson.M{"_id": updateData.ID, "status": 1}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	var checkSysRole models.SysRoles
 	err := collection.FindOne(ctx, filter).Decode(&checkSysRole)
@@ -127,19 +130,20 @@ func UpdateRoleById(updateData *models.SysRoles) (interface{}, error) {
 
 		result, err := collection.UpdateOne(ctx, filter, update)
 		if err != nil {
-			return nil, err
+			return gin.H{"error": "failed to update role"}, err
 		}
+
+		CreateActionRecord("Role Update", "UPDATE", "System Role", updateData, "Success")
 
 		return result.ModifiedCount, nil
 	} else {
-		return gin.H{"error": "Role is already voided"}, nil
+		CreateActionRecord("Role Update", "UPDATE", "System Role", updateData, "Failed")
+		return gin.H{"error": "role is voided"}, nil
 	}
 }
 
 func VoidRoleById(id string) (interface{}, error) {
-	collection := GetSysRolesCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_roles")
 
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -149,6 +153,9 @@ func VoidRoleById(id string) (interface{}, error) {
 	filter := bson.M{"_id": objectID}
 
 	var role models.SysRoles
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	err = collection.FindOne(ctx, filter).Decode(&role)
 
@@ -160,24 +167,21 @@ func VoidRoleById(id string) (interface{}, error) {
 
 		result, err := collection.UpdateOne(ctx, filter, bson.M{
 			"$set": bson.M{
-				"status":     0,
-				"updated_at": time.Now(),
+				"status":    0,
+				"updatedAt": time.Now(),
 			},
 		})
 
 		if err != nil {
 			return nil, err
 		}
-		return result, nil
+		return result.ModifiedCount, nil
 	} else {
-		return gin.H{"error": "Role is already voided"}, nil
+		return gin.H{"error": "role is already voided"}, nil
 	}
 }
 
 func RolesList(pageDto *dto.RolesPageDto) (interface{}, error) {
-	collection := GetSysRolesCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
 
 	if pageDto.Page < 1 {
 		pageDto.Page = 1
@@ -189,7 +193,10 @@ func RolesList(pageDto *dto.RolesPageDto) (interface{}, error) {
 	skip := (pageDto.Page - 1) * pageDto.Limit
 	limit := pageDto.Limit
 
+	collection := config.GetCollection("sys_roles")
 	filter := bson.M{"status": 1}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	if pageDto.Name != "" {
 		filter["name"] = bson.M{"$regex": pageDto.Name, "$options": "i"}
@@ -207,11 +214,14 @@ func RolesList(pageDto *dto.RolesPageDto) (interface{}, error) {
 	findOptions := options.Find()
 	findOptions.SetSkip(int64(skip))
 	findOptions.SetLimit(int64(limit))
-	findOptions.SetSort(bson.D{{Key: "created_at", Value: -1}})
+	findOptions.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 	cursor, err := collection.Find(ctx, filter, findOptions)
 	if err != nil {
 		return nil, err
 	}
+
+	defer cursor.Close(ctx)
+
 	var roles []models.SysRoles
 	for cursor.Next(ctx) {
 		var role models.SysRoles
@@ -229,13 +239,15 @@ func RolesList(pageDto *dto.RolesPageDto) (interface{}, error) {
 }
 
 func findRoleListByUser(ids []primitive.ObjectID) ([]models.SysRoles, error) {
-	collection := GetSysRolesCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_roles")
 
 	filter := bson.M{"_id": bson.M{"$in": ids}, "status": 1}
 
 	var roles []models.SysRoles
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	cursor, err := collection.Find(ctx, filter)
 	if err != nil {
 		return nil, err
@@ -258,9 +270,7 @@ func findRoleListByUser(ids []primitive.ObjectID) ([]models.SysRoles, error) {
 }
 
 func HandleMenuPermission(data *dto.MenuItemPermissionBody) (interface{}, error) {
-	collection := GetSysRolesCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_roles")
 
 	objectID, err := primitive.ObjectIDFromHex(data.ID)
 	if err != nil {
@@ -269,8 +279,15 @@ func HandleMenuPermission(data *dto.MenuItemPermissionBody) (interface{}, error)
 
 	filter := bson.M{"_id": objectID, "status": 1}
 
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	var checkSysRole models.SysRoles
 	err = collection.FindOne(ctx, filter).Decode(&checkSysRole)
+
+	if err != nil {
+		return nil, err
+	}
 
 	if checkSysRole.Status == 1 {
 
@@ -291,15 +308,12 @@ func HandleMenuPermission(data *dto.MenuItemPermissionBody) (interface{}, error)
 	} else {
 
 		CreateActionRecord("Menu Update", "UPDATE", "System Role", checkSysRole, "Failed")
-		return gin.H{"error": "Role is already voided"}, nil
+		return "Role is already voided", nil
 	}
-
 }
 
 func LoadRoleWithMenu(data *dto.RoleIdsBody) (interface{}, error) {
-	collection := GetSysRolesCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_roles")
 
 	var objectIDs []primitive.ObjectID
 
@@ -311,7 +325,10 @@ func LoadRoleWithMenu(data *dto.RoleIdsBody) (interface{}, error) {
 		objectIDs = append(objectIDs, objectID)
 	}
 
-	filter := bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: objectIDs}}}}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	filter := bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: objectIDs}}}, {Key: "status", Value: 1}}
 
 	pipeline := mongo.Pipeline{
 		{{Key: "$match", Value: filter}},
