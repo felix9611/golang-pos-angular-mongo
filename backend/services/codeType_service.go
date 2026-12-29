@@ -10,23 +10,17 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
-
-func GetCodeTypeCollection() *mongo.Collection {
-	collection := config.GetCollection("code_types")
-	return collection
-}
 
 func CreateCodeType(codeType *models.CodeTypes) (interface{}, error) {
 	filter := bson.M{"status": 1, "valueCode": codeType.ValueCode, "valueName": codeType.ValueName}
 
-	collection := GetCodeTypeCollection()
+	collection := config.GetCollection("code_types")
 
 	count, err := collection.CountDocuments(context.Background(), filter)
 	if err != nil {
-		return gin.H{"error": "failed to create code type"}, err
+		return nil, err
 	}
 
 	if count == 0 {
@@ -44,24 +38,21 @@ func CreateCodeType(codeType *models.CodeTypes) (interface{}, error) {
 		}
 
 		result, err := collection.InsertOne(context.Background(), codeType)
+		if err != nil {
+			return nil, err
+		}
 
 		CreateActionRecord("Code Type Create", "POST", "Code Type", codeType, "Success")
-
-		if err != nil {
-			return gin.H{"error": "failed to create code type"}, err
-		}
 
 		return result, nil
 	} else {
 		CreateActionRecord("Code Type Create", "POST", "Code Type", codeType, "Failed")
-		return gin.H{"error": "Code Type already exists"}, nil
+		return gin.H{"error": "This Code Type already exists"}, nil
 	}
 }
 
 func GetOneCodeType(id string) (interface{}, error) {
-	collection := GetCodeTypeCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("code_types")
 
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -72,22 +63,23 @@ func GetOneCodeType(id string) (interface{}, error) {
 
 	var codeType models.CodeTypes
 
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	err = collection.FindOne(ctx, filter).Decode(&codeType)
 	if err != nil {
 		return nil, err
 	}
 
 	if codeType.Status == 0 {
-		return "This Code Type is inactive", nil
+		return gin.H{"error": "This Code Type is voided!"}, nil
 	} else {
 		return &codeType, nil
 	}
 }
 
 func VoidOneCodeType(id string) (interface{}, error) {
-	collection := GetCodeTypeCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("code_types")
 
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -97,6 +89,9 @@ func VoidOneCodeType(id string) (interface{}, error) {
 	filter := bson.M{"_id": objectID}
 
 	var codeType models.CodeTypes
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	err = collection.FindOne(ctx, filter).Decode(&codeType)
 
@@ -108,28 +103,29 @@ func VoidOneCodeType(id string) (interface{}, error) {
 
 		result, err := collection.UpdateOne(ctx, filter, bson.M{
 			"$set": bson.M{
-				"status":     0,
-				"updated_at": time.Now(),
+				"status":    0,
+				"updatedAt": time.Now(),
 			},
 		})
 
 		if err != nil {
-			return gin.H{"error": "Something went wrong, please try again"}, err
+			return nil, err
 		}
 		CreateActionRecord("Code Type Void", "DELETE", "Code Type", codeType, "Success")
 		return result, nil
 	} else {
 		CreateActionRecord("Code Type Void", "DELETE", "Code Type", codeType, "Failed")
-		return gin.H{"error": "This Code Type Record already is inactive"}, nil
+		return gin.H{"error": "This Code Type is voided!"}, nil
 	}
 }
 
 func UpdateCodeType(updateData *models.CodeTypes) (interface{}, error) {
-	collection := GetCodeTypeCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("code_types")
 
 	filter := bson.M{"_id": updateData.ID, "status": 1}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	var checkCodeType models.CodeTypes
 	err := collection.FindOne(ctx, filter).Decode(&checkCodeType)
@@ -143,20 +139,22 @@ func UpdateCodeType(updateData *models.CodeTypes) (interface{}, error) {
 		result, err := collection.UpdateOne(ctx, filter, bson.M{
 			"$set": updateData,
 		})
-		CreateActionRecord("Code Type Update", "POST", "Code Type", updateData, "Success")
 		if err != nil {
 			return nil, err
 		}
 
+		CreateActionRecord("Code Type Update", "POST", "Code Type", updateData, "Success")
+
 		return result, nil
 	} else {
 		CreateActionRecord("Code Type Update", "POST", "Code Type", updateData, "Failed")
-		return "This Code Type is already voided", nil
+		return gin.H{"error": "This Code Type is voided!"}, nil
 	}
 }
 
 func CodeTypeListWithoutPagination(pageDto *dto.CodeTypeListDto) (interface{}, error) {
-	collection := GetCodeTypeCollection()
+
+	collection := config.GetCollection("code_types")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -209,7 +207,7 @@ func CodeTypeList(pageDto *dto.CodeTypeListDto) (interface{}, error) {
 		pageDto.Limit = 10
 	}
 
-	collection := GetCodeTypeCollection()
+	collection := config.GetCollection("code_types")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -263,11 +261,12 @@ func CodeTypeList(pageDto *dto.CodeTypeListDto) (interface{}, error) {
 }
 
 func ListCodeTypeByType(typeString string) (interface{}, error) {
-	collection := GetCodeTypeCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("code_types")
 
 	filter := bson.M{"type": typeString, "status": 1}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	cursor, err := collection.Find(ctx, filter)
 	if err != nil {
@@ -288,17 +287,19 @@ func ListCodeTypeByType(typeString string) (interface{}, error) {
 		return nil, err
 	}
 
-	return gin.H{"datas": codeTypes}, nil
+	return codeTypes, nil
 }
 
 func BatchInsertCodeTypes(codeTypes []models.CodeTypes) (interface{}, error) {
+	// collection := config.GetCollection("code_types")
+
 	for _, codeType := range codeTypes {
 		result, _ := CreateCodeType(&codeType)
 
 		if result == nil {
-			return "failed to create code type", nil
+			return gin.H{"error": "batch insert failed"}, nil
 		}
 	}
 
-	return "batch insert completed", nil
+	return gin.H{"message": "batch insert completed"}, nil
 }

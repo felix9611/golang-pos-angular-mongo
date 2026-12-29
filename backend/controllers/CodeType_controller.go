@@ -230,6 +230,13 @@ func UpdateCodeTypeById(c *gin.Context) {
 // @Success      200      {object}  []models.CodeTypes
 // @Router       /base/code-type/get-type/{type} [get]
 func ListCodeTypeByType(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	typeString := c.Param("type")
 
 	result, err := services.ListCodeTypeByType(typeString)
