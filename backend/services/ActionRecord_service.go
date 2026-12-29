@@ -36,6 +36,15 @@ func CreateActionRecord(
 
 func ListActionRecords(pageDto *dto.ListActionRecordReqDto) (interface{}, error) {
 	collection := config.GetCollection("action_records")
+
+	if pageDto.Page < 1 {
+		return gin.H{"error": "Page value cannot in zero!"}, nil
+	}
+
+	if pageDto.Limit < 1 {
+		return gin.H{"error": "Limit value cannot in zero!"}, nil
+	}
+
 	skip := (pageDto.Page - 1) * pageDto.Limit
 	limit := int64(pageDto.Limit)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -44,12 +53,13 @@ func ListActionRecords(pageDto *dto.ListActionRecordReqDto) (interface{}, error)
 	options := options.Find()
 	options.SetSkip(int64(skip))
 	options.SetLimit(limit)
-	options.SetSort(bson.D{{"createdAt", -1}})
+	options.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 
 	cursor, err := collection.Find(ctx, filter, options)
 	if err != nil {
 		return nil, err
 	}
+	defer cursor.Close(ctx)
 
 	var actionRecords []models.ActionRecords
 	if err = cursor.All(ctx, &actionRecords); err != nil {
