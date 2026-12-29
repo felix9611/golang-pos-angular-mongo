@@ -13,7 +13,6 @@ import (
 
 var (
 	identityKey = "username"
-	port        string
 )
 
 func HandlerMiddleWare(authMiddleware *jwt.GinJWTMiddleware) gin.HandlerFunc {
@@ -24,9 +23,14 @@ func HandlerMiddleWare(authMiddleware *jwt.GinJWTMiddleware) gin.HandlerFunc {
 }
 
 func InitAuthParams() *jwt.GinJWTMiddleware {
+	Jwt_key := os.Getenv("JWT_SECRET_KEY")
+	if Jwt_key == "" {
+		log.Fatal("JWT_SECRET_KEY is required")
+	}
+
 	return &jwt.GinJWTMiddleware{
 		Realm:       "test zone",
-		Key:         []byte(os.Getenv("JWT_SECRET_KEY")),
+		Key:         []byte(Jwt_key),
 		Timeout:     time.Hour * 24 * 1,
 		MaxRefresh:  time.Hour * 24 * 1,
 		IdentityKey: identityKey,
