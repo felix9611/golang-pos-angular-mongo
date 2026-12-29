@@ -98,7 +98,7 @@ export class DepartmentComponent {
     }
 
     async submitForm() {
-        const url = this.editForm._id === '' ? '/sys/department/create' : `/sys/department/update`
+        const url = this.editForm._id === '' ? '/sys/department/create' : `/sys/department/update/${this.editForm._id}`
 
         const res = await postApiWithAuth(url, {
             
