@@ -3,6 +3,7 @@ package config
 import (
 	"context"
 	"log"
+	"os"
 	"time"
 
 	"go.mongodb.org/mongo-driver/event"
@@ -13,22 +14,42 @@ import (
 var DB *mongo.Database
 
 func ConnectDatabase() {
+	isProd := os.Getenv("PROD") == "YES"
+
 	// Command Monitor
 	monitor := &event.CommandMonitor{
 		Started: func(ctx context.Context, evt *event.CommandStartedEvent) {
-			log.Printf("[MongoDB] ▶ Command Started\n  ↪︎ Type: %s\n  ↪︎ Command: %v\n", evt.CommandName, evt.Command)
+			if !isProd {
+				cmdStr := evt.Command.String()
+				if len(cmdStr) > 500 {
+					cmdStr = cmdStr[:500] + "...(truncated)"
+				}
+				log.Printf("[MongoDB] ▶ Command Started\n  ↪︎ Type: %s\n  ↪︎ Command: %s\n", evt.CommandName, cmdStr)
+			}
 		},
 		Failed: func(ctx context.Context, evt *event.CommandFailedEvent) {
 			log.Printf("[MongoDB] ❌ Command Failed\n  ↪︎ Type: %s\n  ↪︎ Failure: %v\n", evt.CommandName, evt.Failure)
 		},
 		Succeeded: func(ctx context.Context, evt *event.CommandSucceededEvent) {
-			log.Printf("[MongoDB] ✅ Command Succeeded\n  ↪︎ Type: %s\n  ↪︎ Duration: %v\n", evt.CommandName, evt.Duration)
+			if !isProd {
+				log.Printf("[MongoDB] ✅ Command Succeeded\n  ↪︎ Type: %s\n  ↪︎ Duration: %v\n", evt.CommandName, evt.Duration)
+			}
 		},
+	}
+
+	MONGO_URL := os.Getenv("MONGO_URL")
+	if MONGO_URL == "" {
+		log.Fatal("MONGO_URL is not configured")
+	}
+
+	MONGO_DB := os.Getenv("MONGO_DB")
+	if MONGO_DB == "" {
+		log.Fatal("MONGO_DB is not configured")
 	}
 
 	// MongoDB Connection Options
 	clientOptions := options.Client().
-		ApplyURI("mongodb://localhost:27017").
+		ApplyURI(MONGO_URL).
 		SetMonitor(monitor)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -39,11 +60,17 @@ func ConnectDatabase() {
 		log.Fatalf("[MongoDB] ❌ Connection Error: %v", err)
 	}
 
-	DB = client.Database("pos-golang")
-	log.Println("✅ Connected to MongoDB: pos-golang")
+	if err := client.Ping(ctx, nil); err != nil {
+		log.Fatalf("[MongoDB] ❌ Ping Error: %v", err)
+	}
+
+	DB = client.Database(MONGO_DB)
+	log.Printf("✅ Connected to MongoDB:  %s", MONGO_DB)
 }
 
 func GetCollection(name string) *mongo.Collection {
-	log.Printf("[MongoDB] 📦 Accessing collection: %s", name)
+	if os.Getenv("PROD") != "YES" {
+		log.Printf("[MongoDB] 📦 Accessing collection: %s", name)
+	}
 	return DB.Collection(name)
 }
