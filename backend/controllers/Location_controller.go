@@ -140,10 +140,10 @@ func InactiveLocationByID(c *gin.Context) {
 		id := c.Param("id")
 		result, err := services.InactiveLocationByID(id)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to deactivate role"})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to void location"})
 			return
 		}
-		c.JSON(http.StatusOK, gin.H{"message": "Role deactivated successfully", "id": id, "data": result})
+		c.JSON(http.StatusOK, gin.H{"message": "Location voided successfully", "id": id, "data": result})
 	}
 }
 
@@ -275,12 +275,25 @@ func LocationListWithFilter(c *gin.Context) {
 // @Success      200      {object}  []models.Locations
 // @Router       /base/location/all [get]
 func GetAllLocations(c *gin.Context) {
-	locations, err := services.ListAllLocation()
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get locations"})
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
 		return
 	}
-	c.JSON(http.StatusOK, locations)
+
+	if !user.SuperAdmin {
+		c.JSON(403, gin.H{
+			"error": "Access denied",
+		})
+	} else {
+		locations, err := services.ListAllLocation()
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get locations"})
+			return
+		}
+		c.JSON(http.StatusOK, locations)
+	}
 }
 
 func RegisterLocationRoutes(rg *gin.RouterGroup, handle *jwt.GinJWTMiddleware) {
