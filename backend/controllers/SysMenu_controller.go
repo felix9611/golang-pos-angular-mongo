@@ -68,7 +68,7 @@ func ListAllSysMenu(c *gin.Context) {
 		})
 	} else {
 		var query dto.SysMenuList
-		if err := c.ShouldBindQuery(&query); err != nil {
+		if err := c.ShouldBindJSON(&query); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
