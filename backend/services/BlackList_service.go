@@ -53,28 +53,31 @@ func CreateBlacklistRecord(blacklist *models.BlackLists) (interface{}, error) {
 	collection := config.GetCollection("black_lists")
 
 	if blacklist.IpAddress == "" {
-		CreateActionRecord("Asset Type Create", "POST", "Asset Type", blacklist, "Failed")
+		CreateActionRecord("Blacklists Create", "POST", "Blacklists", blacklist, "Failed")
 		return gin.H{"error": "Must have an ip address!"}, nil
 	}
 
 	blacklist.IpAddress = strings.TrimSpace(blacklist.IpAddress)
 	ip, err := netip.ParseAddr(blacklist.IpAddress)
-	if err != nil || !ip.Is4() {
+	if err != nil || (!ip.Is4() && !ip.Is6()) {
 		return gin.H{"error": "This ip address invalid!"}, nil
 	}
 
-	ipAddress := ip.String()
+	ipAddress := ip.Unmap().String()
 
 	filter := bson.M{
-		"status":          1,
-		"asn":             blacklist.ASN,
-		"networkProvider": blacklist.NetworkProvider,
-		"ipAddress":       ipAddress,
+		"status":    1,
+		"ipAddress": ipAddress,
 	}
 
 	count, err := collection.CountDocuments(context.Background(), filter)
+	if err != nil {
+		return gin.H{"error": "Error from get blacklist record!"}, nil
+	}
 
 	if count == 0 {
+		blacklist.IpAddress = ipAddress
+
 		if blacklist.Status == 0 {
 			blacklist.Status = 1
 		}
@@ -91,11 +94,11 @@ func CreateBlacklistRecord(blacklist *models.BlackLists) (interface{}, error) {
 		if err != nil {
 			return nil, err
 		}
-		CreateActionRecord("Blacklist Create", "POST", "Blacklist", blacklist, "Failed")
+		CreateActionRecord("Blacklist Create", "POST", "Blacklist", blacklist, "Success")
 		return result, nil
 	} else {
-		CreateActionRecord("Asset Type Create", "POST", "Asset Type", blacklist, "Failed")
-		return gin.H{"error": "This asset Type already exists"}, nil
+		CreateActionRecord("Blacklist Create", "POST", "Blacklist", blacklist, "Failed")
+		return gin.H{"error": "This blacklist record already exists"}, nil
 	}
 }
 
@@ -118,7 +121,7 @@ func GetOneBlacklistRecord(id string) (interface{}, error) {
 	}
 
 	if backListRecord.Status == 0 {
-		return gin.H{"error": "This Budget Record is voided!"}, nil
+		return gin.H{"error": "This Blacklist Record is voided!"}, nil
 	} else {
 		return &backListRecord, nil
 	}
@@ -143,7 +146,7 @@ func VoidBlacklistRecord(id string) (interface{}, error) {
 	}
 
 	if backListRecord.Status == 0 {
-		return gin.H{"error": "This Budget Record is voided!"}, nil
+		return gin.H{"error": "This blacklist Record is voided!"}, nil
 	} else {
 		update := bson.M{
 			"$set": bson.M{
@@ -179,6 +182,16 @@ func ListBlacklistRecords(pageDto *dto.BlackListsDto) (interface{}, error) {
 		"status": 1,
 	}
 
+	if pageDto.IpAddress != "" {
+		filter["ipAddress"] = bson.M{"$regex": pageDto.IpAddress, "$options": "i"}
+	}
+	if pageDto.ASN != "" {
+		filter["asn"] = bson.M{"$regex": pageDto.ASN, "$options": "i"}
+	}
+	if pageDto.Name != "" {
+		filter["networkProvider"] = bson.M{"$regex": pageDto.Name, "$options": "i"}
+	}
+
 	count, errCount := collection.CountDocuments(ctx, filter)
 	if errCount != nil {
 		return nil, errCount
@@ -186,7 +199,7 @@ func ListBlacklistRecords(pageDto *dto.BlackListsDto) (interface{}, error) {
 
 	pipeline := mongo.Pipeline{
 		{{Key: "$match", Value: filter}},
-		{{Key: "$sort", Value: bson.D{{Key: "created_at", Value: -1}}}},
+		{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: -1}}}},
 		{{Key: "$skip", Value: skip}},
 		{{Key: "$limit", Value: limit}},
 	}
@@ -220,8 +233,9 @@ func UpdateBlackListRecord(updatedData *models.BlackLists) (interface{}, error) 
 	}
 
 	if existingRecord.Status == 0 {
-		return gin.H{"error": "This Budget Record is voided!"}, nil
+		return gin.H{"error": "This Blacklist Record is voided!"}, nil
 	} else {
+		updatedData.Status = existingRecord.Status
 		updatedData.UpdatedAt = time.Now()
 		result, err := collection.UpdateOne(ctx, filter, bson.M{"$set": updatedData})
 		if err != nil {
