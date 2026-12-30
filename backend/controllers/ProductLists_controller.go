@@ -57,6 +57,13 @@ func CreateProductList(c *gin.Context) {
 // @Success      200      {object}  models.ProductLists
 // @Router       /product/product-list/{id} [get]
 func GetOneProductItemByID(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	assetItem, err := services.GetOneProductItemByID(id)
 	if err != nil {
@@ -75,6 +82,13 @@ func GetOneProductItemByID(c *gin.Context) {
 // @Success      200      {object}  models.ProductLists
 // @Router       /product/product-list/{code} [get]
 func GetOneProductItemByCode(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("code")
 	productItem, err := services.GetOneProductItemByCode(id)
 	if err != nil {
@@ -131,6 +145,13 @@ func UpdateProductItem(c *gin.Context) {
 // @Success      200  {object}  []models.ProductListFiles
 // @Router       /product/load-file/{id} [get]
 func LoadFilesByProductId(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	assetFiles, err := services.GetListProductFiles(id)
 	if err != nil {
@@ -180,6 +201,13 @@ func RemoveProductFile(c *gin.Context) {
 // @Success      200      {object}  []dto.ProductListList
 // @Router       /product/product-list/list [post]
 func ListProductItems(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.ListProductReqDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -205,6 +233,13 @@ func ListProductItems(c *gin.Context) {
 // @Success      200      {object}  []dto.ListProductDetailPure
 // @Router       /product/product-list/filter/list [post]
 func ListProductItemsWithFilter(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.ListProductReqDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

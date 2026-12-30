@@ -57,6 +57,13 @@ func CreateProductType(c *gin.Context) {
 // @Success      200      {object}  models.ProductTypes
 // @Router       /product/product-type/one/{id} [get]
 func GetProductTypeById(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	result, err := services.GetOneProductType(id)
 	if err != nil {
@@ -111,6 +118,13 @@ func UpdateProductType(c *gin.Context) {
 // @Success      200      {object}  []models.ProductTypes
 // @Router       /product/product-type/all [get]
 func GetProductTypes(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	productTypes, err := services.ListAlProductType()
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get asset types"})
@@ -128,6 +142,13 @@ func GetProductTypes(c *gin.Context) {
 // @Success      200      {object}  []models.ProductTypes
 // @Router       /product/product-type/list [post]
 func ListProductTypeWithFilter(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var productTypePageDto dto.ProductTypeListDto
 	if err := c.ShouldBindJSON(&productTypePageDto); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -150,6 +171,13 @@ func ListProductTypeWithFilter(c *gin.Context) {
 // @Success      200      {object}  dto.ProductTypeList
 // @Router       /product/product-type/list [post]
 func ListProductType(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var productTypePageDto dto.ProductTypeListDto
 	if err := c.ShouldBindJSON(&productTypePageDto); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -203,19 +231,32 @@ func InactiveProductType(c *gin.Context) {
 // @Success      200      string  "Batch upload Product Type record"
 // @Router       /product/product-type/batch-create [post]
 func BatchUploadProductType(c *gin.Context) {
-	var productTypes []models.ProductTypes
-	if err := c.ShouldBindJSON(&productTypes); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
 		return
 	}
 
-	result, err := services.BatchCreateProductTypes(productTypes)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
+	if !user.SuperAdmin {
+		c.JSON(403, gin.H{
+			"error": "Access denied",
+		})
+	} else {
+		var productTypes []models.ProductTypes
+		if err := c.ShouldBindJSON(&productTypes); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 
-	c.JSON(http.StatusOK, result)
+		result, err := services.BatchCreateProductTypes(productTypes)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+
+		c.JSON(http.StatusOK, result)
+	}
 }
 
 func RegisterProductTypeRoutes(rg *gin.RouterGroup, handle *jwt.GinJWTMiddleware) {
