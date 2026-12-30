@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"errors"
 	"golang-pos-mongo-backend/backend/config"
 	"golang-pos-mongo-backend/backend/dto"
 	"golang-pos-mongo-backend/backend/models"
@@ -10,7 +11,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -29,31 +29,29 @@ func CreateReturnInvoice(req dto.CreateReturnInvoiceDto) (interface{}, error) {
 
 	invoiceResult, err := GetOneInvoiceDetailByInvNo(req.ReturnInvoiceNo)
 	if err != nil {
-		return gin.H{"error": "failed to fetch location: %w"}, err
+		return nil, err
 	}
 	if invoiceResult == nil {
-		return gin.H{"error": "invoice not found"}, err
+		return nil, errors.New("Invoice   not found")
 	}
 
 	// verify Location exists
 	locationResult, err := GetOneLocationById(req.ReturnLocationId)
 	if err != nil {
-		return gin.H{"error": "failed to fetch location: %w"}, err
+		return nil, err
 	}
 	if locationResult == nil {
-		return gin.H{"error": "invoice not found"}, err
+		return nil, errors.New("location not found")
 	}
 
 	returnCaseNumber := GetReturnCaseNumber()
-	if err != nil {
-		return gin.H{"error": "failed to generate return case number: %w"}, err
-	}
 
 	now := time.Now().Format("2006-01-02 15:04:05")
 	returnInvoice := models.ReturnInvoice{
 		ID:               primitive.NewObjectID(),
 		ReturnCaseNumber: returnCaseNumber,
 		InvoiceNumber:    req.ReturnInvoiceNo,
+		ReturnDate:       now,
 		ReturnReason:     req.ReturnReason,
 		ReturnLocationId: req.ReturnLocationId,
 		ReturnDetail:     req.ReturnDatail,
@@ -76,7 +74,7 @@ func CreateReturnInvoice(req dto.CreateReturnInvoiceDto) (interface{}, error) {
 	_, err = collection.InsertOne(ctx, returnInvoice)
 	if err != nil {
 		CreateActionRecord("Create Return Invoice", "POST", "Return Invoice", returnInvoice, "Failed")
-		return gin.H{"error": "failed to insert return invoice: %w"}, err
+		return nil, err
 	}
 
 	// batch to write return invoice items
@@ -103,7 +101,7 @@ func CreateReturnInvoice(req dto.CreateReturnInvoiceDto) (interface{}, error) {
 		_, err = itemCollection.InsertMany(ctx, itemsToInsert)
 		if err != nil {
 			CreateActionRecord("Create Return Invoice", "POST", "Return Invoice", returnInvoice, "Failed")
-			return gin.H{"error": "failed to insert return invoice items: %w"}, err
+			return nil, err
 		}
 	}
 
@@ -182,6 +180,9 @@ func GetReturnInvoiceById(id string) (interface{}, error) {
 	var results []dto.ReturnInvoiceDetail
 	if err := cursor.All(ctx, &results); err != nil {
 		return nil, err
+	}
+	if len(results) == 0 {
+		return nil, mongo.ErrNoDocuments
 	}
 
 	returnItemList, err := GetReturnItemList(id)
@@ -274,8 +275,27 @@ func ListReturnInvoice(req dto.InvoiceListRequestDto) (dto.ReturnInvoiceList, er
 		"status": 1,
 	}
 
-	if len(req.DateRange) > 0 {
-		filters["createdAt"] = bson.M{"$gte": req.DateRange[0], "$lte": req.DateRange[1]}
+	if len(req.DateRange) == 2 {
+		from, err := time.Parse(
+			time.RFC3339,
+			req.DateRange[0],
+		)
+		if err != nil {
+			return dto.ReturnInvoiceList{}, err
+		}
+
+		to, err := time.Parse(
+			time.RFC3339,
+			req.DateRange[1],
+		)
+		if err != nil {
+			return dto.ReturnInvoiceList{}, err
+		}
+
+		filters["createdAt"] = bson.M{
+			"$gte": from.Format("2006-01-02 15:04:05"),
+			"$lte": to.Format("2006-01-02 15:04:05"),
+		}
 	}
 
 	if req.InvoiceNumber != "" {
@@ -288,6 +308,13 @@ func ListReturnInvoice(req dto.InvoiceListRequestDto) (dto.ReturnInvoiceList, er
 
 	if len(req.ReturnLocationIds) > 0 {
 		filters["returnLocationId"] = bson.M{"$in": req.ReturnLocationIds}
+	}
+
+	if req.Page < 1 {
+		req.Page = 1
+	}
+	if req.Limit < 1 {
+		req.Limit = 10
 	}
 
 	skip := int64((req.Page - 1) * req.Limit)
@@ -375,8 +402,27 @@ func ListReturnInvoiceWithFilter(req dto.InvoiceListRequestDto) ([]dto.ReturnInv
 		"status": 1,
 	}
 
-	if len(req.DateRange) > 0 {
-		filters["createdAt"] = bson.M{"$gte": req.DateRange[0], "$lte": req.DateRange[1]}
+	if len(req.DateRange) == 2 {
+		from, err := time.Parse(
+			time.RFC3339,
+			req.DateRange[0],
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		to, err := time.Parse(
+			time.RFC3339,
+			req.DateRange[1],
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		filters["createdAt"] = bson.M{
+			"$gte": from.Format("2006-01-02 15:04:05"),
+			"$lte": to.Format("2006-01-02 15:04:05"),
+		}
 	}
 
 	if req.InvoiceNumber != "" {
@@ -473,24 +519,27 @@ func ListReturnInvoiceWithFilter(req dto.InvoiceListRequestDto) ([]dto.ReturnInv
 			result.ReturnToVendor = ""
 		}
 
-		result.InvoiceNumber = item["invoiceNumber"].(string)
-		result.ReturnCaseNumber = item["returnCaseNumber"].(string)
-		result.ReturnReason = item["returnReason"].(string)
-		result.ReturnDate = item["returnDate"].(string)
-		result.ReturnDetail = item["returnDatail"].(string)
-		result.ReturnMethod = item["returnMethod"].(string)
-		result.ProcessMethod = item["processMethod"].(string)
-		result.RefundAmount = item["refundAmount"].(float64)
-		result.RefundMethod = item["refundMethod"].(string)
-		result.CreatedAt = item["createdAt"].(string)
-		result.UpdatedAt = item["updatedAt"].(string)
-		result.TaxRefNo = tools.GetNestedValue(item, "invoice", "taxRefNo").(string)
-		result.PaidAmount = tools.GetFloat64(item, "invoice", "totalAmount").(float64)
-		result.PaidAmountWithTax = tools.GetFloat64(item, "invoice", "taxTotal").(float64)
-		result.InvoiceRemark = tools.GetNestedValue(item, "invoice", "remark").(string)
-		result.InvoiceCreatedAt = tools.GetNestedValue(item, "invoice", "createdAt").(primitive.DateTime).Time().Format("2006-01-02 15:04:05")
-		result.PlaceName = tools.GetNestedValue(item, "location", "placeCode").(string)
-		result.PlaceCode = tools.GetNestedValue(item, "location", "placeName").(string)
+		result.InvoiceNumber, _ = item["invoiceNumber"].(string)
+		result.ReturnCaseNumber, _ = item["returnCaseNumber"].(string)
+		result.ReturnReason, _ = item["returnReason"].(string)
+		result.ReturnDate, _ = item["returnDate"].(string)
+		result.ReturnDetail, _ = item["returnDatail"].(string)
+		result.ReturnMethod, _ = item["returnMethod"].(string)
+		result.ProcessMethod, _ = item["processMethod"].(string)
+		result.RefundAmount, _ = item["refundAmount"].(float64)
+		result.RefundMethod, _ = item["refundMethod"].(string)
+		result.CreatedAt, _ = item["createdAt"].(string)
+		result.UpdatedAt, _ = item["updatedAt"].(string)
+		result.TaxRefNo, _ = tools.GetNestedValue(item, "invoice", "taxRefNo").(string)
+		result.PaidAmount, _ = tools.GetFloat64(item, "invoice", "totalAmount").(float64)
+		result.PaidAmountWithTax, _ = tools.GetFloat64(item, "invoice", "taxTotal").(float64)
+		result.InvoiceRemark, _ = tools.GetNestedValue(item, "invoice", "remark").(string)
+		if dt, ok := tools.GetNestedValue(item, "invoice", "createdAt").(primitive.DateTime); ok {
+			result.InvoiceCreatedAt = dt.Time().Format("2006-01-02 15:04:05")
+		}
+
+		result.PlaceName, _ = tools.GetNestedValue(item, "location", "placeCode").(string)
+		result.PlaceCode, _ = tools.GetNestedValue(item, "location", "placeName").(string)
 
 		LastResults = append(LastResults, result)
 	}

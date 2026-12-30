@@ -21,7 +21,7 @@ func GetInvRecordFilter(
 	filters := bson.M{}
 
 	// Date Range
-	if len(query.SalesDateRange) >= 2 {
+	if len(query.SalesDateRange) == 2 {
 		from, err := time.Parse(
 			time.RFC3339,
 			query.SalesDateRange[0],
