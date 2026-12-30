@@ -165,6 +165,7 @@ func ListMemberClass(pageDto *dto.MemberClassListDto) (interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer cursor.Close(ctx)
 
 	var memberClasses []models.MemberClass
 	for cursor.Next(ctx) {
@@ -173,6 +174,9 @@ func ListMemberClass(pageDto *dto.MemberClassListDto) (interface{}, error) {
 			return nil, err
 		}
 		memberClasses = append(memberClasses, memberClass)
+	}
+	if err := cursor.Err(); err != nil {
+		return nil, err
 	}
 
 	return dto.MemberClassList{
@@ -194,6 +198,7 @@ func ListAllMemberClass() (interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer cursor.Close(ctx)
 
 	var memberClasses []models.MemberClass
 	for cursor.Next(ctx) {
@@ -202,6 +207,9 @@ func ListAllMemberClass() (interface{}, error) {
 			return nil, err
 		}
 		memberClasses = append(memberClasses, memberClass)
+	}
+	if err := cursor.Err(); err != nil {
+		return nil, err
 	}
 
 	return memberClasses, nil

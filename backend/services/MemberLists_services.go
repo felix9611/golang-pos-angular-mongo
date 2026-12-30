@@ -39,7 +39,11 @@ func CreateMember(member *models.MemberLists) (interface{}, error) {
 		defer cancel()
 
 		if member.MemberCode == "" {
-			member.MemberCode, _ = CreateNewMemberNumber()
+			code, errCode := CreateNewMemberNumber()
+			member.MemberCode = code
+			if errCode != nil {
+				return nil, errCode
+			}
 		}
 
 		if member.Status == 0 {
