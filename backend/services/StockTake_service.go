@@ -152,7 +152,7 @@ func ListStockTakeForms(pageDto *dto.ListStockTakeDto) (interface{}, error) {
 	}
 	defer cursor.Close(ctx)
 
-	var results []dto.GetStockTakeResponse
+	var results []bson.M
 	if err := cursor.All(ctx, &results); err != nil {
 		return nil, err
 	}
@@ -162,7 +162,7 @@ func ListStockTakeForms(pageDto *dto.ListStockTakeDto) (interface{}, error) {
 		return nil, errCount
 	}
 
-	return dto.StockTakeResponseList{Lists: results, Total: float64(count), Page: pageDto.Page, Limit: pageDto.Limit}, nil
+	return gin.H{"lists": results, "total": float64(count), "page": pageDto.Page, "limit": pageDto.Limit}, nil
 }
 
 func UpdateStockTakeForm(updateData *models.StockTakes) (interface{}, error) {
