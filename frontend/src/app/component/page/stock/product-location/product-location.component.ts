@@ -15,8 +15,7 @@ import { Router } from '@angular/router'
 import { UserStoreService } from '../../../../../state/user.service'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { findMenuItem } from '../../../tool-function'
-import { ListOption } from '../../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
 
 @Component({
     selector: 'product-location',
@@ -47,10 +46,8 @@ export class ProductLocationListComponent {
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
             this.preLoadExcelSetting()
         })
-
         this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
             this.superAdmin = data.superAdmin
-            this.manager = data.manager
             if (data.superAdmin !== true) {
                 this.searchForm.locationIds = data.placeIds
             }
@@ -70,7 +67,6 @@ export class ProductLocationListComponent {
         this.loadProductLocationLists()
     }
 
-    manager: boolean = false
     superAdmin: boolean = false
 
     excelFileSetting: any = {
@@ -127,7 +123,7 @@ export class ProductLocationListComponent {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode}`,
             }))
     

@@ -1,5 +1,5 @@
 export interface MemberSpecialDay {
-    id?: string
+    _id?: string
     memberId?: string
     name: string
     date: string
@@ -15,7 +15,7 @@ export interface MemberForm {
     classId: string
     remark: string
     memberSpecialDays: MemberSpecialDay[]
-    id?: string
+    _id?: string
     memberCode?: string
-    status?: number
+    status: number
 }

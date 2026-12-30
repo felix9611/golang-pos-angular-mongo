@@ -22,24 +22,25 @@ import { UserStoreService } from '../../../../../state/user.service'
 import { findMenuItem } from '../../../tool-function'
 import { Subscription } from 'rxjs'
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number'
-import { FilterListApi, ListOption } from '../../../components/filter-list/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
 
 @Component({
     standalone: true,
     imports: [
-        NzSelectModule, 
-        NzCheckboxModule, 
-        CommonModule, 
-        NzFormModule, 
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
-        NzPaginationModule, 
+        NzSelectModule,
+        NzCheckboxModule,
+        CommonModule,
+        NzFormModule,
+        NzButtonModule,
+        FormsModule,
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
+        NzPaginationModule,
         FormsModule,
         NzDatePickerModule,
-        MatIconModule, 
+        MatIconModule,
         MatButtonModule,
         NzInputNumberModule,
         FilterListApi
@@ -61,10 +62,10 @@ await: any
             const answer = findMenuItem(data, 'Stock Take', 'stock-take-list')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                  // keep default value
             }
         })
@@ -102,8 +103,8 @@ await: any
         stockTakeItems: [],
         createdTime: '',
         finishTime: '',
-        createBy: '',
-        id: '',
+        createdBy: '',
+        _id: '',
         status: 0
       }
 
@@ -129,26 +130,31 @@ await: any
     }
 
     async getOne() {
-        this.editForm = await getApiWithAuth(`/stock-take/one/${ this.theId}`)    
-        this.editForm.createdTime = this.editForm.createdTime.split(' ')[0]
+        const res = await getApiWithAuth(`/stock-take/one/${ this.theId}`)    
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
+            this.editForm = res
+            this.editForm.createdTime = res.createdTime.split(' ')[0]
+        }
     }
 
     async updateForm() {
-        const res = await postApiWithAuth('/stock-take/update', this.editForm)
-        if (res.error) {
-            this.message.error(res.error)
+        const res = await postApiWithAuth('/stock-take/update-form', this.editForm)
+        if (res.finished) {
+            this.message.success(res.message)
         } else {
-            this.message.success('Update success!')
+            this.message.error(res.error)
         }
     }
 
     async assetCodeChanged(event: any) {
         if (event) {
             const data = await getApiWithAuth(`/product/product-list/code/${event}`)
-            this.itemForm.productId = data.id
+            this.itemForm.productId = data._id
           //  this.itemForm.productCode = data.productCode
             this.itemForm.productName = data.productName
-            this.placeCheckStatus(data.id)
+            this.placeCheckStatus(data._id)
         }
     }
 
@@ -165,7 +171,7 @@ await: any
 
     async submitItem() {
         const finalData = {
-            stockTakeId: this.editForm.id,
+            stockTakeId: this.editForm._id,
             productId: this.itemForm.productId,
             productCode: this.itemForm.productCode,
             placeId: this.editForm.actionPlaceId,
@@ -176,21 +182,21 @@ await: any
 
         const res = await postApiWithAuth('/stock-take/item-submit', finalData)
 
-        if (res.error) {
-            this.message.error(res.error)
-        } else {
+        if (res?.InsertedID) {
             this.message.success('Added!')
             this.getOne()
+        } else {
+            this.message.error('Ooops! something wrong! Please try again!')
         }
 
     }
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     backToList() {
-        this.routeTo.navigate([`/stock-take-list`])
+        this.routeTo.navigate([`/stock-takes`])
     }
     // Location data
     placeTotal: number = 0
@@ -218,7 +224,7 @@ await: any
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode} - ${a.placeName}`,
             }))
     

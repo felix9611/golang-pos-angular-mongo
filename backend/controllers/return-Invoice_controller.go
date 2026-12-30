@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"golang-pos-mongo-backend/backend/auth"
 	"golang-pos-mongo-backend/backend/dto"
 	"golang-pos-mongo-backend/backend/services"
 	"net/http"
@@ -18,6 +19,13 @@ import (
 // @Success      200      {object}  dto.GeneralCreateResponseBody
 // @Router      /return-invoice/create [post]
 func CreateReturnInvoice(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.CreateReturnInvoiceDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -42,6 +50,13 @@ func CreateReturnInvoice(c *gin.Context) {
 // @Success      200      {object}  dto.ReturnInvoiceDetailResponse
 // @Router       /return-invoice/one/{id} [get]
 func GetReturnInvoiceById(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	result, err := services.GetReturnInvoiceById(id)
 	if err != nil {
@@ -60,6 +75,13 @@ func GetReturnInvoiceById(c *gin.Context) {
 // @Success      200      {object}  dto.GeneralCreateResponseBody
 // @Router      /return-invoice/list [post]
 func ListReturnInvoice(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.InvoiceListRequestDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -84,6 +106,13 @@ func ListReturnInvoice(c *gin.Context) {
 // @Success      200      {object}  []dto.ReturnInvoicePureList
 // @Router      /return-invoice/filter/list [post]
 func ListReturnInvoiceWithFilter(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.InvoiceListRequestDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

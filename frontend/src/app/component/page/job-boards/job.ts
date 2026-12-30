@@ -55,7 +55,7 @@ export interface Job {
 export const newJob = (status = 1): Job => ({
   _id: '',
   number: '',
-  category: '一般工作',
+  category: 'General',
   title: '',
   description: '',
   jobStartDate: '',

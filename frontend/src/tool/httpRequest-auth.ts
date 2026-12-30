@@ -1,101 +1,67 @@
-import { environment } from "../environments/environment.development"
+import { environment } from '../environments/environment'
 
 const contentType = 'application/json;charset=UTF-8'
 
-// localStorage on read in browser
 const getAccessToken = () => {
-    if (typeof window !== 'undefined' && localStorage) {
-        return localStorage.getItem('accessToken') || ''
-    }
-    return ''
+  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+    return localStorage.getItem('accessToken') || ''
+  }
+  return ''
 }
 
-export const postApiWithAuth = async (url: string, data: any) => {
-    const requestHeaders = new Headers()
-    requestHeaders.append('Content-Type', contentType)
-
-    const accessToken = getAccessToken()
-    if (accessToken) {
-        requestHeaders.append('Authorization', accessToken)
+const handleUnauthorized = () => {
+  if (typeof window !== 'undefined') {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('accessToken')
     }
-
-    const finalUrl = `${environment.apiUrl}${url}`
-    const rawResponse = await fetch(finalUrl, {
-        method: 'POST',
-        headers: requestHeaders,
-        body: JSON.stringify(data)
-    })
-
-    if (rawResponse.status === 204) {
-        return null
+    if (window.location.pathname !== '/login') {
+      window.location.href = '/login'
     }
-
-    return rawResponse.json()
+  }
 }
 
-export const getApiWithAuth = async (url: string) => {
-    const requestHeaders = new Headers()
-    requestHeaders.append('Content-Type', contentType)
+async function requestWithAuth(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, data?: any) {
+  const requestHeaders = new Headers()
+  requestHeaders.append('Content-Type', contentType)
 
-    const accessToken = getAccessToken()
-    if (accessToken) {
-        requestHeaders.append('Authorization', accessToken)
+  const accessToken = getAccessToken()
+  if (accessToken) {
+    requestHeaders.append('Authorization', accessToken)
+  }
+
+  const finalUrl = `${environment.apiUrl}${url}`
+  const options: RequestInit = {
+    method,
+    headers: requestHeaders,
+    ...(data !== undefined ? { body: JSON.stringify(data) } : {}),
+  }
+
+  const rawResponse = await fetch(finalUrl, options)
+
+  if (rawResponse.status === 401) {
+    handleUnauthorized()
+    try {
+      return await rawResponse.json()
+    } catch {
+      return { error: 'Unauthorized', statusCode: 401 }
     }
+  }
 
-    const finalUrl = `${environment.apiUrl}${url}`
-    const rawResponse = await fetch(finalUrl, {
-        method: 'GET',
-        headers: requestHeaders
-    })
+  if (rawResponse.status === 204) {
+    return null
+  }
 
-    if (rawResponse.status === 204) {
-        return null
+  try {
+    return await rawResponse.json()
+  } catch {
+    return {
+      error: rawResponse.statusText || 'Invalid server response',
+      statusCode: rawResponse.status,
     }
-
-    return rawResponse.json()
+  }
 }
 
-export const deleteApiWithAuth = async (url: string) => {
-    const requestHeaders = new Headers()
-    requestHeaders.append('Content-Type', contentType)
-
-    const accessToken = getAccessToken()
-    if (accessToken) {
-        requestHeaders.append('Authorization', accessToken)
-    }
-
-    const finalUrl = `${environment.apiUrl}${url}`
-    const rawResponse = await fetch(finalUrl, {
-        method: 'DELETE',
-        headers: requestHeaders
-    })
-
-    if (rawResponse.status === 204) {
-        return null
-    }
-
-    return rawResponse.json()
-}
-
-export const putApiWithAuth = async (url: string, data: any) => {
-    const requestHeaders = new Headers()
-    requestHeaders.append('Content-Type', contentType)
-
-    const accessToken = getAccessToken()
-    if (accessToken) {
-        requestHeaders.append('Authorization', accessToken)
-    }
-
-    const finalUrl = `${environment.apiUrl}${url}`
-    const rawResponse = await fetch(finalUrl, {
-        method: 'PUT',
-        headers: requestHeaders,
-        body: JSON.stringify(data)
-    })
-
-    if (rawResponse.status === 204) {
-        return null
-    }
-
-    return rawResponse.json()
-}
+export const postApiWithAuth = (url: string, data: any) => requestWithAuth('POST', url, data)
+export const getApiWithAuth = (url: string) => requestWithAuth('GET', url)
+export const deleteApiWithAuth = (url: string) => requestWithAuth('DELETE', url)
+export const putApiWithAuth = (url: string, data: any) => requestWithAuth('PUT', url, data)

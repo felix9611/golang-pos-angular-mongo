@@ -10,20 +10,15 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
-
-func GetVendorsCollection() *mongo.Collection {
-	return config.GetCollection("vendors")
-}
 
 func BatchCreateVendors(Vendors []models.Vendors) (interface{}, error) {
 	for _, vendor := range Vendors {
 		result, _ := CreateVendor(&vendor)
 
 		if result == nil {
-			return gin.H{"error": "Failed to create vendor"}, nil
+			return gin.H{"error": "batch insert failed"}, nil
 		}
 	}
 
@@ -31,16 +26,17 @@ func BatchCreateVendors(Vendors []models.Vendors) (interface{}, error) {
 }
 
 func CreateVendor(vendor *models.Vendors) (interface{}, error) {
-	collection := GetVendorsCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("vendors")
 
 	filter := bson.M{"status": 1, "vendorName": vendor.VendorName, "vendorCode": vendor.VendorCode}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	count, err := collection.CountDocuments(ctx, filter)
 
 	if err != nil {
-		return gin.H{"error": "Failed to create vendor"}, err
+		return nil, err
 	}
 
 	if count == 0 {
@@ -69,21 +65,22 @@ func CreateVendor(vendor *models.Vendors) (interface{}, error) {
 		return vendor, nil
 	} else {
 		CreateActionRecord("Vendor Create", "POST", "Vendor", vendor, "Failed")
-		return gin.H{"error": "Vendor with the same name already exists"}, nil
+		return gin.H{"error": "This vendor already exists"}, nil
 	}
 
 }
 
 func GetOneVendorById(id string) (interface{}, error) {
-	collection := GetVendorsCollection()
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
+	collection := config.GetCollection("vendors")
 	objectID, err := primitive.ObjectIDFromHex(id)
+
 	if err != nil {
 		return nil, err
 	}
-
 	filter := bson.M{"_id": objectID, "status": 1}
 
 	var vendor models.Vendors
@@ -94,7 +91,7 @@ func GetOneVendorById(id string) (interface{}, error) {
 	}
 
 	if vendor.Status == 0 {
-		return gin.H{"error": "Vendor is inactive"}, nil
+		return gin.H{"error": "Vendor is voided"}, nil
 	} else {
 		return &vendor, nil
 	}
@@ -102,10 +99,11 @@ func GetOneVendorById(id string) (interface{}, error) {
 }
 
 func UpdateVendorById(updateData *models.Vendors) (interface{}, error) {
-	collection := GetVendorsCollection()
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
+	collection := config.GetCollection("vendors")
 	filter := bson.M{"_id": updateData.ID, "status": 1}
 
 	var existingVendor models.Vendors
@@ -119,7 +117,7 @@ func UpdateVendorById(updateData *models.Vendors) (interface{}, error) {
 
 		result, err := collection.UpdateOne(ctx, filter, bson.M{"$set": updateData})
 		if err != nil {
-			return nil, err
+			return gin.H{"error": "Failed to update vendor"}, err
 		}
 
 		CreateActionRecord("Vendor Update", "POST", "Vendor", updateData, "Success")
@@ -127,21 +125,21 @@ func UpdateVendorById(updateData *models.Vendors) (interface{}, error) {
 		return result, nil
 	} else {
 		CreateActionRecord("Vendor Update", "POST", "Vendor", updateData, "Failed")
-		return gin.H{"error": "Vendor is inactive"}, nil
+		return gin.H{"error": "Vendor is voided"}, nil
 	}
 }
 
 func InactiveVendorByID(id string) (interface{}, error) {
-	collection := GetVendorsCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
+	collection := config.GetCollection("vendors")
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
 		return nil, err
 	}
 
 	filter := bson.M{"_id": objectID, "status": 1}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	var vendor models.Vendors
 
@@ -163,12 +161,13 @@ func InactiveVendorByID(id string) (interface{}, error) {
 		}
 		return result, nil
 	} else {
-		return gin.H{"error": "Vendor is inactive"}, nil
+		return gin.H{"error": "Vendor is already voided"}, nil
 	}
 }
 
 func GetAllVendors() ([]models.Vendors, error) {
-	collection := GetVendorsCollection()
+	collection := config.GetCollection("vendors")
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -195,26 +194,33 @@ func GetAllVendors() ([]models.Vendors, error) {
 }
 
 func VendorListwithFilter(pageDto *dto.VendorPageDto) (interface{}, error) {
-	collection := GetVendorsCollection()
+
+	collection := config.GetCollection("vendors")
+	filter := bson.M{
+		"status": 1,
+	}
+
+	if pageDto.Name != "" {
+		filter["$or"] = []bson.M{
+			{"vendorName": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+			{"vendorCode": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+			{"email": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+			{"phone": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+		}
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	filter := bson.M{
-		"status": 1,
-		"$or": []bson.M{
-			{"name": bson.M{"$regex": pageDto.Name, "$options": "i"}},
-			{"email": bson.M{"$regex": pageDto.Name, "$options": "i"}},
-			{"phone": bson.M{"$regex": pageDto.Name, "$options": "i"}},
-		},
-	}
-
 	findOptions := options.Find()
-	findOptions.SetSort(bson.D{{"created_at", -1}})
+	findOptions.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 	cursor, err := collection.Find(ctx, filter, findOptions)
 
 	if err != nil {
 		return nil, err
 	}
+
+	defer cursor.Close(ctx)
 
 	var vendors []models.Vendors
 	for cursor.Next(ctx) {
@@ -234,10 +240,6 @@ func VendorListwithFilter(pageDto *dto.VendorPageDto) (interface{}, error) {
 }
 
 func VendorList(pageDto *dto.VendorPageDto) (interface{}, error) {
-	collection := GetVendorsCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
 	if pageDto.Page < 1 {
 		pageDto.Page = 1
 	}
@@ -248,14 +250,22 @@ func VendorList(pageDto *dto.VendorPageDto) (interface{}, error) {
 	skip := (pageDto.Page - 1) * pageDto.Limit
 	limit := pageDto.Limit
 
+	collection := config.GetCollection("vendors")
 	filter := bson.M{
 		"status": 1,
-		"$or": []bson.M{
-			{"name": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+	}
+
+	if pageDto.Name != "" {
+		filter["$or"] = []bson.M{
+			{"vendorName": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+			{"vendorCode": bson.M{"$regex": pageDto.Name, "$options": "i"}},
 			{"email": bson.M{"$regex": pageDto.Name, "$options": "i"}},
 			{"phone": bson.M{"$regex": pageDto.Name, "$options": "i"}},
-		},
+		}
 	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	count, errCount := collection.CountDocuments(ctx, filter)
 	if errCount != nil {
@@ -265,12 +275,14 @@ func VendorList(pageDto *dto.VendorPageDto) (interface{}, error) {
 	findOptions := options.Find()
 	findOptions.SetSkip(int64(skip))
 	findOptions.SetLimit(int64(limit))
-	findOptions.SetSort(bson.D{{Key: "created_at", Value: -1}})
+	findOptions.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 	cursor, err := collection.Find(ctx, filter, findOptions)
 
 	if err != nil {
 		return nil, err
 	}
+
+	defer cursor.Close(ctx)
 
 	var vendors []models.Vendors
 	for cursor.Next(ctx) {

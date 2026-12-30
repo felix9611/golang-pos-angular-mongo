@@ -4,6 +4,8 @@ import (
 	"golang-pos-mongo-backend/backend/auth"
 	"golang-pos-mongo-backend/backend/config"
 	"golang-pos-mongo-backend/backend/controllers"
+	"log"
+	"os"
 	"time"
 
 	_ "golang-pos-mongo-backend/backend/docs"
@@ -11,13 +13,12 @@ import (
 	jwt "github.com/appleboy/gin-jwt/v2"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-	swaggerFiles "github.com/swaggo/files"
-	ginSwagger "github.com/swaggo/gin-swagger"
+	"github.com/joho/godotenv"
 )
 
-// @title           Asset Management API
-// @version         1.0
-// @description     This is an API server for asset management system.
+// @title           POS System API
+// @version         2.0
+// @description     This is an API server for POS System system.
 // @termsOfService  http://swagger.io/terms/
 
 // @contact.name   API Support
@@ -29,21 +30,20 @@ import (
 
 // @host      localhost:6500
 func main() {
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("Warning： Not found .env file")
+	}
+
 	router := gin.Default()
 
+	frontend_path := os.Getenv("ALLOW_FRONTEND")
+	if frontend_path == "" {
+		log.Fatal("ALLOW_FRONTEND is required")
+	}
+
 	router.Use(cors.New(cors.Config{
-		AllowOriginFunc: func(origin string) bool {
-			// if local development will be allowed
-			if gin.Mode() == gin.DebugMode {
-				return true
-			}
-			// Producted will be allowed for the following origins
-			allowedOrigins := map[string]bool{
-				"http://localhost:7780": true,
-			}
-			return allowedOrigins[origin]
-		},
-		AllowOrigins:     []string{"http://localhost:7780", "http://localhost:4200"},
+		AllowOrigins:     []string{frontend_path},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization", "X-Requested-With", "Cache-Control"},
 		ExposeHeaders:    []string{"Content-Length"},
@@ -58,7 +58,7 @@ func main() {
 		panic("JWT Middleware initialization failed: " + errAuthService.Error())
 	}
 
-	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	// router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	api := router.Group("/")
 	controllers.RegisterDepartmentRoutes(api, authServiceMiddleware)
@@ -85,5 +85,10 @@ func main() {
 	controllers.RegisterTaskBoardsRoutes(api, authServiceMiddleware)
 	controllers.RegisterBlacklistRoutes(api, authServiceMiddleware)
 
-	router.Run(":6600")
+	port := os.Getenv("PORT")
+	if port == "" {
+		log.Fatal("PORT is required")
+	}
+
+	router.Run(port)
 }

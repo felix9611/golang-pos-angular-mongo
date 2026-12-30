@@ -7,7 +7,7 @@ import (
 )
 
 type Locations struct {
-	ID             primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID             primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	PlaceCode      string             `bson:"placeCode" json:"placeCode"`
 	PlaceName      string             `bson:"placeName" json:"placeName"`
 	PlaceOtherName string             `bson:"placeOtherName" json:"placeOtherName"`

@@ -48,10 +48,10 @@ export class DepartmentComponent {
             const answer = findMenuItem(data, 'Department', 'departments')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                      // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
@@ -79,7 +79,7 @@ export class DepartmentComponent {
     }
 
     editForm: DepartmentForm = {
-        id: '',
+        _id: '',
         deptCode: '',
         deptName: '',
         remark: ''
@@ -98,26 +98,28 @@ export class DepartmentComponent {
     }
 
     async submitForm() {
-        const url = this.editForm.id === '' ? '/sys/department/create' : `/sys/department/update/${this.editForm.id}`
+        const url = this.editForm._id === '' ? '/sys/department/create' : `/sys/department/update/${this.editForm._id}`
 
         const res = await postApiWithAuth(url, {
+            
             ...this.editForm,
-            ...this.editForm.id ? { _id: this.editForm.id} : {},
+            ...this.editForm._id ? { _id: this.editForm._id} : {},
         })
 
         if (res.error) {
             this.message.error(res.error)
-        } else if (!res.error) {
+        } else if (res.matchedCount === 1 || !res.error) {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadDepartmentLists()
+
         }
     }
 
     async loadDepartmentLists() {
         const res = await postApiWithAuth('/sys/department/list', this.searchForm)
-        this.dataLists = res.data.lists
-        this.totals = res.data.total
+        this.dataLists = res.lists
+        this.totals = res.total
     }
 
     showDialog() {
@@ -126,7 +128,7 @@ export class DepartmentComponent {
 
     closeDialog() {
         this.editForm = {
-            id: '',
+            _id: '',
             deptCode: '',
             deptName: '',
             remark: ''
@@ -145,29 +147,33 @@ export class DepartmentComponent {
     }
 
     async handleRemove() {
-        const url = `/sys/department/void/${this.handleRemoveId}`
+        const url = `/sys/department/remove/${this.handleRemoveId}`
 
-        const res: any = await deleteApiWithAuth(url)
+        const res: any = await getApiWithAuth(url)
 
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('void successful!')
+        if (res.message) {
+            this.message.info(res.message)
             this.closeRemoveDialog()
-        this.loadDepartmentLists()
+            this.loadDepartmentLists()
+        }  else {
+            this.message.error(res.error)
         }
     }
 
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     async getOneData(id:string) {
         const res = await getApiWithAuth(`/sys/department/one/${id}`)
-        this.editForm = res.data
-        this.okText = 'Update'
-        this.showDialog()
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
+            this.editForm = res
+            this.okText = 'Update'
+            this.showDialog()
+        }
     }
 
     excelFileSetting: any = {

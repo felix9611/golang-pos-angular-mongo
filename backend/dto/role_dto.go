@@ -23,7 +23,7 @@ type RolesList struct {
 
 type MenuItemPermissionBody struct {
 	MenuIds []any  `json:"menuIds"`
-	ID      string `json:"id"`
+	ID      string `json:"_id"`
 }
 
 type RoleIdsBody struct {
@@ -35,7 +35,7 @@ type ListAllSysRoleDto struct {
 }
 
 type ListMenus struct {
-	ID                primitive.ObjectID `bson:"_id,omitempty"  json:"id"`
+	ID                primitive.ObjectID `bson:"_id,omitempty"  json:"_id"`
 	MainId            string             `bson:"mainId" json:"mainId"`
 	Name              string             `bson:"name" json:"name"`
 	Icon              string             `bson:"icon" json:"icon"`
@@ -55,7 +55,7 @@ type ListMenus struct {
 }
 
 type SysRolesWithMenus struct {
-	ID        primitive.ObjectID `bson:"_id,omitempty"  json:"id"`
+	ID        primitive.ObjectID `bson:"_id,omitempty"  json:"_id"`
 	Name      string             `bson:"name" json:"name"`
 	Code      string             `bson:"code" json:"code"`
 	Remark    string             `bson:"remark" json:"remark"`

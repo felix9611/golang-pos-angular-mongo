@@ -1,8 +1,6 @@
-export interface ReturnInvoiceListRequestDto {
+export interface InvoiceListRequestDto {
     page: number
     limit: number
+    number: string
     dateRange: string[]
-    invoiceNumber: string
-    caseNumber: string
-    returnLocationIds: string[]
 }

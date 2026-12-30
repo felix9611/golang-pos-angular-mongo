@@ -7,7 +7,7 @@ import (
 )
 
 type ProductLists struct {
-	ID                     primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ID                     primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	ProductCode            string             `bson:"productCode" json:"productCode"`
 	ProductName            string             `bson:"productName" json:"productName"`
 	ItemCode               string             `bson:"itemCode" json:"itemCode"`
@@ -29,8 +29,8 @@ type ProductLists struct {
 }
 
 type ProductListFiles struct {
-	ID        primitive.ObjectID `bson:"_id,omitempty" json:"id"`
-	ProductID string             `bson:"assetId" json:"assetId"`
+	ID        primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
+	ProductID string             `bson:"productId" json:"productId"`
 	FileName  string             `bson:"fileName" json:"fileName"`
 	FileType  string             `bson:"fileType" json:"fileType"`
 	Base64    string             `bson:"base64" json:"base64"`

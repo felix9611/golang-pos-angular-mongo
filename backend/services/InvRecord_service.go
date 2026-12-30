@@ -23,8 +23,23 @@ func ListInvRecordsWithFilter(dtoData *dto.InvRecordListDto) ([]dto.InvRecordPur
 
 	filters := bson.M{}
 
-	if len(dtoData.Date) > 0 {
-		filters["createdAt"] = bson.M{"$gte": dtoData.Date[0], "$lte": dtoData.Date[1]}
+	if len(dtoData.Date) == 2 {
+		from, errDate := time.Parse(
+			time.RFC3339,
+			dtoData.Date[0],
+		)
+		if errDate != nil {
+			return nil, errDate
+		}
+
+		to, err := time.Parse(
+			time.RFC3339,
+			dtoData.Date[1],
+		)
+		if err != nil {
+			return nil, err
+		}
+		filters["createdAt"] = bson.M{"$gte": from, "$lte": to}
 	}
 
 	pipeline := mongo.Pipeline{
@@ -136,23 +151,23 @@ func ListInvRecordsWithFilter(dtoData *dto.InvRecordListDto) ([]dto.InvRecordPur
 			return nil, err
 		}
 
-		InvRecordDetails.ProductCode = tools.GetNestedValue(item, "product", "productCode").(string)
-		InvRecordDetails.ProductName = tools.GetNestedValue(item, "product", "productName").(string)
-		InvRecordDetails.Unit = tools.GetNestedValue(item, "product", "unit").(string)
-		InvRecordDetails.ItemCode = tools.GetNestedValue(item, "product", "itemCode").(string)
-		InvRecordDetails.BrandCode = tools.GetNestedValue(item, "product", "brandCode").(string)
-		InvRecordDetails.BrandName = tools.GetNestedValue(item, "product", "brandName").(string)
+		InvRecordDetails.ProductCode, _ = tools.GetNestedValue(item, "product", "productCode").(string)
+		InvRecordDetails.ProductName, _ = tools.GetNestedValue(item, "product", "productName").(string)
+		InvRecordDetails.Unit, _ = tools.GetNestedValue(item, "product", "unit").(string)
+		InvRecordDetails.ItemCode, _ = tools.GetNestedValue(item, "product", "itemCode").(string)
+		InvRecordDetails.BrandCode, _ = tools.GetNestedValue(item, "product", "brandCode").(string)
+		InvRecordDetails.BrandName, _ = tools.GetNestedValue(item, "product", "brandName").(string)
 		InvRecordDetails.CostPrice = tools.GetFloat64(item, "product", "costPrice").(float64)
 		InvRecordDetails.RetailPrice = tools.GetFloat64(item, "product", "retailPrice").(float64)
 
 		if item["locFromData"] != nil {
-			InvRecordDetails.LocFromCode = tools.GetNestedValue(item, "locFromData", "placeCode").(string)
-			InvRecordDetails.LocFromName = tools.GetNestedValue(item, "locFromData", "placeName").(string)
+			InvRecordDetails.LocFromCode, _ = tools.GetNestedValue(item, "locFromData", "placeCode").(string)
+			InvRecordDetails.LocFromName, _ = tools.GetNestedValue(item, "locFromData", "placeName").(string)
 		}
 
 		if item["locToData"] != nil {
-			InvRecordDetails.LocToCode = tools.GetNestedValue(item, "locToData", "placeCode").(string)
-			InvRecordDetails.LocToName = tools.GetNestedValue(item, "locToData", "placeName").(string)
+			InvRecordDetails.LocToCode, _ = tools.GetNestedValue(item, "locToData", "placeCode").(string)
+			InvRecordDetails.LocToName, _ = tools.GetNestedValue(item, "locToData", "placeName").(string)
 		}
 
 		LastResults = append(LastResults, InvRecordDetails)
@@ -168,8 +183,23 @@ func ListInvRecords(req *dto.InvRecordListDto) (interface{}, error) {
 
 	filters := bson.M{}
 
-	if len(req.Date) > 0 {
-		filters["createdAt"] = bson.M{"$gte": req.Date[0], "$lte": req.Date[1]}
+	if len(req.Date) == 2 {
+		from, errDate := time.Parse(
+			time.RFC3339,
+			req.Date[0],
+		)
+		if errDate != nil {
+			return nil, errDate
+		}
+
+		to, err := time.Parse(
+			time.RFC3339,
+			req.Date[1],
+		)
+		if err != nil {
+			return nil, err
+		}
+		filters["createdAt"] = bson.M{"$gte": from, "$lte": to}
 	}
 
 	if req.Page <= 0 {

@@ -2,7 +2,7 @@ export interface MemberClassFrom {
     classCode: string
     className: string
     remark: string
-    id?: string
+    _id?: string
 }
 
 export interface ListMemberClassRequestDto {

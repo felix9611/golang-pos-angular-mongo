@@ -48,10 +48,10 @@ export class MemberClassesComponent {
             const answer = findMenuItem(data, 'Member Class', 'member-class')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                 // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
@@ -80,7 +80,7 @@ export class MemberClassesComponent {
     }
 
     editForm: MemberClassFrom = {
-        id: '',
+        _id: '',
         classCode: '',
         className: '',
         remark:  ''
@@ -99,17 +99,16 @@ export class MemberClassesComponent {
     }
 
     async submitForm() {
-        const url = this.editForm.id === '' ? '/member/member-class/create' : `/member/member-class/update`
+        const url = this.editForm._id === '' ? '/member/member-class/create' : `/member/member-class/update`
 
         const res = await postApiWithAuth(url, {
-            
             ...this.editForm,
-            ...this.editForm.id ? { _id: this.editForm.id} : {},
+            ...this.editForm._id ? { _id: this.editForm._id} : {},
         })
 
         if (res.error) {
             this.message.error(res.error)
-        } else if (!res.error) {
+        } else if (res.matchedCount === 1 || !res.error) {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadMemberClassesLists()
@@ -128,12 +127,11 @@ export class MemberClassesComponent {
 
     closeDialog() {
         this.editForm = {
-            id: '',
+            _id: '',
             classCode: '',
             className: '',
             remark:  ''
         }
-            
         this.okText = 'Create'
         this.editFormDialog = false
     }
@@ -148,29 +146,33 @@ export class MemberClassesComponent {
     }
 
     async handleRemove() {
-        const url = `/member/member-class/void/${this.handleRemoveId}`
+        const url = `/member/member-class/remove/${this.handleRemoveId}`
 
-        const res: any = await deleteApiWithAuth(url)
+        const res: any = await getApiWithAuth(url)
 
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Delete successful!')
+        if (res.message) {
+            this.message.info(res.message)
+            this.loadMemberClassesLists()
             this.closeRemoveDialog()
-        this.loadMemberClassesLists()
+        } else {
+            this.message.error(res.error)
         }
     }
 
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     async getOneData(id:string) {
         const res = await getApiWithAuth(`/member/member-class/one/${id}`)
-        this.editForm = res
-        this.okText = 'Update'
-        this.showDialog()
+        if (res.error) {
+            this.message.error(res.error)
+        } else {
+            this.editForm = res
+            this.showDialog()
+            this.okText = 'Update'
+        }
     }
 
     excelFileSetting: any = {

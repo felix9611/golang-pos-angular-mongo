@@ -84,7 +84,7 @@
             <label class="lg:col-span-2">Vendor
               <app-filter-list-api
                 label="Vendor"
-                [apiUrl]="'/base/vendor/list'"
+                [apiUrl]="'/base/vendor/filter/list'"
                 [requestBody]="vendorSearchForm"
                 [postApi]="loadVendorLists"
                 [multiple]="false"
@@ -189,7 +189,7 @@
               Reset
             </div>
             <div (click)="submitForm()" class="rounded-lg border-2 text-[#32c244] border-[#32c244] bg-[#a2ff80] hover:bg-[#91e274] p-1 w-[100px] text-center ">
-              {{ editForm.id ? 'Update' : 'Create' }}
+              {{ editForm._id ? 'Update' : 'Create' }}
             </div>
           </div>
         }
@@ -201,8 +201,8 @@
       [fileList]="editForm.productListFiles" 
       fileNameKey="fileName" 
       filePathKey="base64"
-      removeFileApi="/asset/asset-list/file-remove/:id"
-      [loadFileApi]="'/asset/asset-list/load-file/' + theId"
+      removeFileApi="/product/product-list/file-remove/:id"
+      [loadFileApi]="'/product/product-list/load-file/' + theId"
     />
   }
 </div>

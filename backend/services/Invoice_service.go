@@ -99,7 +99,6 @@ func CreateInvoice(data dto.InvoiceDto) (interface{}, error) {
 				ProductId:   item.ProductId,
 				LocationId:  data.LocationId,
 				Qty:         item.Qty,
-				TotalCost:   item.Price,
 				TotalPrice:  item.Price,
 				PlaceCode:   "",
 			}
@@ -132,7 +131,7 @@ func CreateInvoice(data dto.InvoiceDto) (interface{}, error) {
 
 	CreateActionRecord("Create Invoice", "POST", "Member", data, "Success")
 	newInvoiceId := invoice.ID.Hex()
-	return gin.H{"message": "Invoice created successfully!", "id": newInvoiceId}, nil
+	return gin.H{"message": "Invoice created successfully!", "_id": newInvoiceId}, nil
 }
 
 func randomNumber() string {
@@ -422,8 +421,23 @@ func ListInvoicesWithFilter(req dto.ListInvoiceRequestDto) ([]dto.InvoicePureBod
 		filters["locationId"] = bson.M{"$in": req.LocationIds}
 	}
 
-	if len(req.Date) > 0 {
-		filters["createdAt"] = bson.M{"$gte": req.Date[0], "$lte": req.Date[1]}
+	if len(req.Date) == 2 {
+		from, errDate := time.Parse(
+			time.RFC3339,
+			req.Date[0],
+		)
+		if errDate != nil {
+			return nil, errDate
+		}
+
+		to, err := time.Parse(
+			time.RFC3339,
+			req.Date[1],
+		)
+		if err != nil {
+			return nil, err
+		}
+		filters["createdAt"] = bson.M{"$gte": from, "$lte": to}
 	}
 
 	pipeline := mongo.Pipeline{
@@ -516,8 +530,23 @@ func ListInvoices(req dto.ListInvoiceRequestDto) (dto.ListInvoices, error) {
 		filters["locationId"] = bson.M{"$in": req.LocationIds}
 	}
 
-	if len(req.Date) > 0 {
-		filters["createdAt"] = bson.M{"$gte": req.Date[0], "$lte": req.Date[1]}
+	if len(req.Date) == 2 {
+		from, errDate := time.Parse(
+			time.RFC3339,
+			req.Date[0],
+		)
+		if errDate != nil {
+			return dto.ListInvoices{}, errDate
+		}
+
+		to, err := time.Parse(
+			time.RFC3339,
+			req.Date[1],
+		)
+		if err != nil {
+			return dto.ListInvoices{}, err
+		}
+		filters["createdAt"] = bson.M{"$gte": from, "$lte": to}
 	}
 
 	skip := int64((req.Page - 1) * req.Limit)
@@ -582,12 +611,29 @@ func VoidOneInvoice(invoiceId string) (interface{}, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	_, err := collection.UpdateOne(ctx, bson.M{"_id": invoiceId}, bson.M{"$set": bson.M{"status": 0}})
-	if err != nil {
-		return gin.H{"error": "Something went wrong, please try again"}, err
+	objectID, idErr := primitive.ObjectIDFromHex(invoiceId)
+	if idErr != nil {
+		return nil, idErr
 	}
 
-	CreateActionRecord("Void Invoice", "POST", "Invoice", bson.M{"invoiceId": invoiceId}, "Success")
+	filter := bson.M{"_id": objectID}
 
-	return gin.H{"message": "Void Invoice success"}, nil
+	var invoice models.Invoice
+	checkErr := collection.FindOne(ctx, filter).Decode(&invoice)
+	if checkErr != nil {
+		return nil, checkErr
+	}
+
+	if invoice.Status == 1 {
+		_, err := collection.UpdateOne(ctx, filter, bson.M{"$set": bson.M{"status": 0}})
+		if err != nil {
+			return gin.H{"error": "Something went wrong, please try again"}, err
+		}
+
+		CreateActionRecord("Void Invoice", "POST", "Invoice", bson.M{"invoiceId": invoiceId}, "Success")
+		return gin.H{"message": "Void Invoice success"}, nil
+	} else {
+		CreateActionRecord("Void Invoice", "DELETE", "Invoice", invoice, "Failed")
+		return gin.H{"error": "This invoice is already voided"}, nil
+	}
 }

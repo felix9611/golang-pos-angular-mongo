@@ -1,7 +1,7 @@
 import { Component } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { deleteApiWithAuth, getApiWithAuth, postApiWithAuth } from '../../../../tool/httpRequest-auth'
+import { getApiWithAuth, postApiWithAuth } from '../../../../tool/httpRequest-auth'
 import { NzTableModule } from 'ng-zorro-antd/table'
 import { NzButtonModule } from 'ng-zorro-antd/button'
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
@@ -51,10 +51,10 @@ export class CodeTypeComponent {
             const answer = findMenuItem(data, 'Code Type', 'code-type')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                  // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
@@ -81,7 +81,7 @@ export class CodeTypeComponent {
     }
 
     editForm: CodeTypeForm = {
-        id: '',
+        _id: '',
         valueCode: '',
         valueName: '',
         type: ''
@@ -100,13 +100,13 @@ export class CodeTypeComponent {
     }
 
     async submitForm() {
-        const url = this.editForm.id === '' ? '/base/code-type/create' : `/base/code-type/update`
+        const url = this.editForm._id === '' ? '/base/code-type/create' : `/base/code-type/update`
 
         const res = await postApiWithAuth(url, this.editForm)
 
         if (res.error) {
             this.message.error(res.error)
-        } else if (!res.error) {
+        } else if (res.matchedCount === 1 || !res.error) {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadCodeTypeLists()
@@ -125,7 +125,7 @@ export class CodeTypeComponent {
 
     closeDialog() {
         this.editForm = {
-            id: '',
+            _id: '',
             valueCode: '',
             valueName: '',
             type: ''
@@ -145,29 +145,33 @@ export class CodeTypeComponent {
     }
 
     async handleRemove() {
-        const url = `/base/code-type/void/${this.handleRemoveId}`
+        const url = `/base/code-type/remove/${this.handleRemoveId}`
 
-        const res: any = await deleteApiWithAuth(url)
+        const res: any = await getApiWithAuth(url)
 
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Delete successful!')
-            this.closeRemoveDialog()
+        if (res.message) {
+            this.message.info(res.message)
             this.loadCodeTypeLists()
+            this.closeRemoveDialog()
+        } else {
+            this.message.error(res.error)
         }
     }
 
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     async getOneData(id:string) {
         const res = await getApiWithAuth(`/base/code-type/one/${id}`)
-        this.editForm = res
-        this.okText = 'Update'
-        this.showDialog()
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
+            this.editForm = res
+            this.okText = 'Update'
+            this.showDialog()
+        }
     }
 
     excelFileSetting: any = {

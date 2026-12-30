@@ -6,7 +6,8 @@ import (
 	"golang-pos-mongo-backend/backend/config"
 	"golang-pos-mongo-backend/backend/dto"
 	"golang-pos-mongo-backend/backend/models"
-	"sort"
+	"golang-pos-mongo-backend/backend/tools"
+	"regexp"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -15,21 +16,17 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func GetSysMenusCollection() *mongo.Collection {
-	collection := config.GetCollection("sys_menus")
-	return collection
-}
-
 func CreateSysMenu(data *models.SysMenus) (interface{}, error) {
 	filter := bson.M{"status": 1, "name": data.Name, "path": data.Path}
 
-	collection := GetSysMenusCollection()
+	collection := config.GetCollection("sys_menus")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+
 	defer cancel()
 
 	count, err := collection.CountDocuments(ctx, filter)
 	if err != nil {
-		return gin.H{"error": "Failed to create menu"}, err
+		return nil, err
 	}
 
 	if count == 0 {
@@ -49,25 +46,22 @@ func CreateSysMenu(data *models.SysMenus) (interface{}, error) {
 		}
 		result, err := collection.InsertOne(ctx, data)
 		if err != nil {
-			return nil, err
+			return gin.H{"error": "Create failed"}, err
 		}
 
 		CreateActionRecord("Menu Item Create", "POST", "System Menu", data, "Success")
 
-		return result, nil
+		return result.InsertedID, nil
 	} else {
 		CreateActionRecord("Menu Item Create", "POST", "System Menu", data, "Failed")
-		return gin.H{"error": "Menu with the same name already exists"}, nil
+		return gin.H{"msg": "This menu item already exist!"}, nil
 	}
 
 }
 
 func GetOneMenuItemById(id string) (interface{}, error) {
-	collection := GetSysMenusCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
 	var menuItem models.SysMenus
+	collection := config.GetCollection("sys_menus")
 
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -75,6 +69,9 @@ func GetOneMenuItemById(id string) (interface{}, error) {
 	}
 
 	filter := bson.M{"_id": objectID}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 	err = collection.FindOne(ctx, filter).Decode(&menuItem)
 	if err != nil {
 		return nil, err
@@ -88,18 +85,21 @@ func GetOneMenuItemById(id string) (interface{}, error) {
 }
 
 func VoidMenuItemById(id string) (interface{}, error) {
-	collection := GetSysMenusCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_menus")
 
 	objectID, err := primitive.ObjectIDFromHex(id)
+
 	if err != nil {
 		return nil, err
 	}
 
+	filter := bson.M{"_id": objectID}
+
 	var menuItem models.SysMenus
 
-	filter := bson.M{"_id": objectID}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	err = collection.FindOne(ctx, filter).Decode(&menuItem)
 
 	if err != nil {
@@ -119,7 +119,7 @@ func VoidMenuItemById(id string) (interface{}, error) {
 		})
 
 		if err != nil {
-			return nil, err
+			return gin.H{"error": "Void failed"}, err
 		}
 
 		CreateActionRecord("Menu Item Void", "DELETE", "System Menu", menuItem, "Success")
@@ -129,13 +129,13 @@ func VoidMenuItemById(id string) (interface{}, error) {
 }
 
 func UpdateMenuItem(data *models.SysMenus) (interface{}, error) {
-	collection := GetSysMenusCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_menus")
 
 	filter := bson.M{"_id": data.ID}
 
 	var menuItem models.SysMenus
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	err := collection.FindOne(ctx, filter).Decode(&menuItem)
 	if err != nil {
@@ -144,30 +144,34 @@ func UpdateMenuItem(data *models.SysMenus) (interface{}, error) {
 
 	if menuItem.Status == 0 {
 		CreateActionRecord("Menu Item Update", "POST", "System Menu", data, "Failed")
-		return "This Menu Item is inactive", nil
+		return gin.H{"error": "Menu item already voided"}, nil
 	} else {
+		data.Status = menuItem.Status
 		data.UpdatedAt = time.Now()
 
 		result, err := collection.UpdateOne(ctx, filter, bson.M{"$set": data})
+		if err != nil {
+			return gin.H{"error": "Update failed"}, err
+		}
 
 		CreateActionRecord("Menu Item Update", "POST", "System Menu", data, "Success")
-
-		if err != nil {
-			return nil, err
-		}
 		return result, nil
 	}
 }
 
 func ListAllMainIdMenu() (interface{}, error) {
-	collection := GetSysMenusCollection()
+	collection := config.GetCollection("sys_menus")
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	// Aggregation pipeline
 	pipeline := mongo.Pipeline{
 		// $match: mainId = ""
-		{{Key: "$match", Value: bson.M{"mainId": ""}}},
+		{{Key: "$match", Value: bson.M{
+			"mainId": "",
+			"status": 1,
+		}}},
 		// $group by mainId + name, keep first _id
 		{{Key: "$group", Value: bson.M{
 			"_id": bson.M{
@@ -199,7 +203,8 @@ func ListAllMainIdMenu() (interface{}, error) {
 }
 
 func GetAllMenuItems() (interface{}, error) {
-	collection := GetSysMenusCollection()
+	collection := config.GetCollection("sys_menus")
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -224,14 +229,17 @@ func GetAllMenuItems() (interface{}, error) {
 
 // ListAllMenu fetch menus by name and build hierarchical tree
 func ListAllMenu(query *dto.SysMenuList) (interface{}, error) {
-	collection := GetSysMenusCollection()
+	collection := config.GetCollection("sys_menus")
+
+	filter := bson.M{
+		"status": 1,
+	}
+	if query.Name != "" {
+		filter["name"] = bson.M{"$regex": primitive.Regex{Pattern: fmt.Sprintf(".*%s.*", regexp.QuoteMeta(query.Name)), Options: "i"}}
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-
-	filter := bson.M{}
-	if query.Name != "" {
-		filter["name"] = bson.M{"$regex": primitive.Regex{Pattern: fmt.Sprintf(".*%s.*", query.Name), Options: "i"}}
-	}
 
 	cursor, err := collection.Find(ctx, filter)
 	if err != nil {
@@ -245,63 +253,18 @@ func ListAllMenu(query *dto.SysMenuList) (interface{}, error) {
 	}
 
 	// Build hierarchical tree
-	tree := BuildSortedTree(menus)
+	tree := tools.BuildSortedTree(menus)
 	return tree, nil
-}
-
-// BuildSortedTree builds a hierarchical and sorted tree from flat menu list
-func BuildSortedTree(data []dto.SysMenuChildrens) []*dto.SysMenuChildrens {
-	nodeMap := make(map[string]*dto.SysMenuChildrens, len(data))
-
-	for i := range data {
-		item := data[i]
-		item.Childrens = []*dto.SysMenuChildrens{} // 初始化空 Slice
-		nodeMap[item.ID.Hex()] = &item
-	}
-
-	var tree []*dto.SysMenuChildrens
-
-	for _, item := range data {
-		current := nodeMap[item.ID.Hex()]
-		if item.MainId != "" {
-			if parent, exists := nodeMap[item.MainId]; exists {
-				parent.Childrens = append(parent.Childrens, current)
-			} else {
-				tree = append(tree, current)
-			}
-		} else {
-			tree = append(tree, current)
-		}
-	}
-
-	var sortTree func(nodes []*dto.SysMenuChildrens)
-	sortTree = func(nodes []*dto.SysMenuChildrens) {
-		sort.Slice(nodes, func(i, j int) bool {
-			return nodes[i].Sort < nodes[j].Sort
-		})
-
-		for _, node := range nodes {
-			if len(node.Childrens) > 0 {
-				sortTree(node.Childrens)
-			}
-		}
-	}
-
-	sortTree(tree)
-	return tree
 }
 
 func GetMenusByIds(query *dto.GetMenusByIds) (interface{}, error) {
 	collection := config.GetCollection("sys_menus")
-
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	initialIds := []interface{}{}
-
 	oids := []primitive.ObjectID{}
 
-	for _, id := range initialIds {
+	for _, id := range query.IDS {
 		strId, ok := id.(string) // interface{} -> string
 		if !ok {
 			continue
@@ -327,6 +290,8 @@ func GetMenusByIds(query *dto.GetMenusByIds) (interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer cursor1.Close(ctx)
+
 	var result1 []models.SysMenus
 	if err := cursor1.All(ctx, &result1); err != nil {
 		return nil, err
@@ -361,6 +326,8 @@ func GetMenusByIds(query *dto.GetMenusByIds) (interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer cursor2.Close(ctx)
+
 	var result2 []models.SysMenus
 	if err := cursor2.All(ctx, &result2); err != nil {
 		return nil, err
@@ -391,7 +358,7 @@ func GetMenusByIds(query *dto.GetMenusByIds) (interface{}, error) {
 	}
 
 	// Build tree
-	finalTree := BuildSortedTree(merged)
+	finalTree := tools.BuildSortedTree(merged)
 
 	return finalTree, nil
 }

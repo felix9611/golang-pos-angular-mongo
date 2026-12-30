@@ -2,38 +2,41 @@ package services
 
 import (
 	"context"
+	"errors"
 	"golang-pos-mongo-backend/backend/config"
 	"golang-pos-mongo-backend/backend/dto"
 	"golang-pos-mongo-backend/backend/models"
 	"golang-pos-mongo-backend/backend/tools"
+	"os"
+	"regexp"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func GetSysUsersCollection() *mongo.Collection {
-	collection := config.GetCollection("sys_users")
-	return collection
-}
-
 func CreateSysUser(user *models.SysUsers) (interface{}, error) {
-	collection := GetSysUsersCollection()
+	filter := bson.M{"status": 1, "username": user.Username}
+
+	collection := config.GetCollection("sys_users")
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-
-	filter := bson.M{"status": 1, "username": user.Username}
 
 	count, err := collection.CountDocuments(ctx, filter)
 
 	if err != nil {
-		return gin.H{"error": "Failed to create user"}, err
+		return nil, err
 	}
 
 	if count == 0 {
+
+		preset_password := os.Getenv("PRESET_PASSWORD")
+		if preset_password == "" {
+			return nil, errors.New("PRESET_PASSWORD is not configured")
+		}
 
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
@@ -50,9 +53,11 @@ func CreateSysUser(user *models.SysUsers) (interface{}, error) {
 			user.UpdatedAt = time.Now()
 		}
 
-		if user.Password == "" {
-			user.Password = tools.HashPassword("888888", tools.Salt)
+		hashedPwd, err := tools.HashPassword(preset_password)
+		if err != nil {
+			return nil, err
 		}
+		user.Password = hashedPwd
 
 		if len(user.Roles) == 0 {
 			user.Roles = []primitive.ObjectID{}
@@ -60,6 +65,10 @@ func CreateSysUser(user *models.SysUsers) (interface{}, error) {
 
 		if len(user.PlaceIds) == 0 {
 			user.PlaceIds = []primitive.ObjectID{}
+		}
+
+		if len(user.DeptIds) == 0 {
+			user.DeptIds = []primitive.ObjectID{}
 		}
 
 		result, err := collection.InsertOne(ctx, user)
@@ -74,11 +83,12 @@ func CreateSysUser(user *models.SysUsers) (interface{}, error) {
 }
 
 func UpdateSysUserByID(updateData *models.SysUsers) (interface{}, error) {
-	collection := GetSysUsersCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_users")
 
 	filter := bson.M{"_id": updateData.ID, "status": 1}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	var checkSysUser models.SysUsers
 	err := collection.FindOne(ctx, filter).Decode(&checkSysUser)
@@ -96,21 +106,21 @@ func UpdateSysUserByID(updateData *models.SysUsers) (interface{}, error) {
 		}
 		return result, nil
 	} else {
-		return gin.H{"error": "User not found or already inactive"}, nil
+		return gin.H{"error": "User is voided"}, nil
 	}
 }
 
 func InactiveUserByID(id string) (interface{}, error) {
-	collection := GetSysUsersCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
+	collection := config.GetCollection("sys_users")
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
 		return nil, err
 	}
 
 	filter := bson.M{"_id": objectID, "status": 1}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	var user models.SysUsers
 
@@ -122,33 +132,32 @@ func InactiveUserByID(id string) (interface{}, error) {
 	if user.Status == 1 {
 		result, err := collection.UpdateOne(ctx, filter, bson.M{
 			"$set": bson.M{
-				"status":     0,
-				"updated_at": time.Now(),
+				"status":    0,
+				"updatedAt": time.Now(),
 			},
 		})
 
 		if err != nil {
-			return nil, err
+			return gin.H{"error": "Failed to void user"}, err
 		}
 		return result, nil
 	} else {
-		return gin.H{"error": "User not found or already inactive"}, nil
+		return gin.H{"error": "User is already voided"}, nil
 	}
 }
 
 func GetOneSysUserById(id string) (interface{}, error) {
-	collection := GetSysUsersCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
+	collection := config.GetCollection("sys_users")
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
 		return nil, err
 	}
 
 	filter := bson.M{"_id": objectID, "status": 1}
-
 	var user models.SysUsers
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	err = collection.FindOne(ctx, filter).Decode(&user)
 	if err != nil {
 		return nil, err
@@ -163,13 +172,12 @@ func GetOneSysUserById(id string) (interface{}, error) {
 }
 
 func GetUserByUsername(username string) (*models.SysUsers, error) {
-	collection := GetSysUsersCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
+	collection := config.GetCollection("sys_users")
 	filter := bson.M{"username": username, "status": 1}
 
 	var user models.SysUsers
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	err := collection.FindOne(ctx, filter).Decode(&user)
 	if err != nil {
@@ -179,13 +187,12 @@ func GetUserByUsername(username string) (*models.SysUsers, error) {
 }
 
 func GetUserDetailByUsername(username string) (interface{}, error) {
-	collection := GetSysUsersCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
+	collection := config.GetCollection("sys_users")
 	filter := bson.M{"username": username, "status": 1}
 
 	var user models.SysUsers
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	err := collection.FindOne(ctx, filter).Decode(&user)
 	if err != nil {
@@ -193,12 +200,20 @@ func GetUserDetailByUsername(username string) (interface{}, error) {
 	}
 
 	var roleLists []models.SysRoles
-	roleLists, err = findRoleListByUser(user.Roles)
+	if user.Roles != nil {
+		roleLists, _ = findRoleListByUser(user.Roles)
+	}
+
+	var department []models.Department
+	if user.DeptIds != nil {
+		department, _ = GetDepartmentsByIds(user.DeptIds)
+	}
 
 	var locationLists []models.Locations
-	locationLists, err = GetLocationsByIds(user.PlaceIds)
+	if user.PlaceIds != nil {
+		locationLists, _ = GetLocationsByIds(user.PlaceIds)
+	}
 
-	departments, err := GetDepartmentsByIds(user.DeptIds)
 	var loginRecords []models.LoginRecords
 	loginRecords, err = GetLoginRecords(user.Username)
 
@@ -207,29 +222,31 @@ func GetUserDetailByUsername(username string) (interface{}, error) {
 	}
 
 	last := gin.H{
-		"id":           user.ID,
+		"_id":          user.ID,
 		"username":     user.Username,
 		"email":        user.Email,
 		"avatarBase64": user.AvatarBase64,
 		"roles":        user.Roles,
-		"deptIds":      user.DeptIds,
-		"placeIds":     user.PlaceIds,
 		"roleLists":    roleLists,
 		"loginRecords": loginRecords,
 		"superAdmin":   user.SuperAdmin,
+		"placeIds":     user.PlaceIds,
 		"locations":    locationLists,
-		"departments":  departments,
+		"deptIds":      user.DeptIds,
+		"departments":  department,
+		"manager":      user.Manager,
 	}
 
 	return last, nil
 }
 
 func UpdateUserPassword(Username string, NewPassword string) (interface{}, error) {
-	collection := GetSysUsersCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("sys_users")
 
 	filter := bson.M{"username": Username, "status": 1}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	var user models.SysUsers
 	err := collection.FindOne(ctx, filter).Decode(&user)
@@ -238,9 +255,13 @@ func UpdateUserPassword(Username string, NewPassword string) (interface{}, error
 	}
 
 	if user.Status == 1 {
+		hashedPwd, err := tools.HashPassword(NewPassword)
+		if err != nil {
+			return nil, err
+		}
 		result, err := collection.UpdateOne(ctx, filter, bson.M{
 			"$set": bson.M{
-				"password":  tools.HashPassword(NewPassword, tools.Salt),
+				"password":  hashedPwd,
 				"updatedAt": time.Now(),
 			},
 		})
@@ -250,14 +271,15 @@ func UpdateUserPassword(Username string, NewPassword string) (interface{}, error
 		}
 		return result, nil
 	} else {
-		return gin.H{"error": "User not found or already inactive"}, nil
+		return gin.H{"error": "User is voided or deleted"}, nil
 	}
 }
 
 func SysUserList(pageDto *dto.SysUserPageDto) (interface{}, error) {
-	collection := GetSysUsersCollection()
+	collection := config.GetCollection("sys_users")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	filter := bson.M{"status": 1}
 
 	if pageDto.Page < 1 {
 		pageDto.Page = 1
@@ -267,7 +289,21 @@ func SysUserList(pageDto *dto.SysUserPageDto) (interface{}, error) {
 		pageDto.Limit = 10
 	}
 
-	filter := bson.M{"status": 1}
+	if pageDto.Name != "" {
+		filter["username"] = bson.M{"$regex": regexp.QuoteMeta(pageDto.Name), "$options": "i"}
+	}
+
+	if len(pageDto.DeptIds) > 0 {
+		filter["deptIds"] = bson.M{"$in": pageDto.DeptIds}
+	}
+
+	if len(pageDto.PlaceIds) > 0 {
+		filter["placeIds"] = bson.M{"$in": pageDto.PlaceIds}
+	}
+
+	if len(pageDto.RoleIds) > 0 {
+		filter["roles"] = bson.M{"$in": pageDto.RoleIds}
+	}
 
 	count, errCount := collection.CountDocuments(ctx, filter)
 
@@ -282,7 +318,7 @@ func SysUserList(pageDto *dto.SysUserPageDto) (interface{}, error) {
 	findOptions.SetProjection(bson.M{"password": 0})
 	findOptions.SetSkip(skip)
 	findOptions.SetLimit(limit)
-	findOptions.SetSort(bson.D{{Key: "created_at", Value: -1}})
+	findOptions.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 
 	cursor, err := collection.Find(ctx, filter, findOptions)
 	if err != nil {
@@ -309,11 +345,11 @@ func SysUserList(pageDto *dto.SysUserPageDto) (interface{}, error) {
 }
 
 func UserUpdateAvatar(Username string, PhotoBase string) (interface{}, error) {
-	collection := GetSysUsersCollection()
+	collection := config.GetCollection("sys_users")
+	filter := bson.M{"username": Username, "status": 1}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-
-	filter := bson.M{"username": Username, "status": 1}
 
 	var user models.SysUsers
 	err := collection.FindOne(ctx, filter).Decode(&user)
@@ -325,7 +361,7 @@ func UserUpdateAvatar(Username string, PhotoBase string) (interface{}, error) {
 		result, err := collection.UpdateOne(ctx, filter, bson.M{
 			"$set": bson.M{
 				"avatarBase64": PhotoBase,
-				"createdAt":    time.Now(),
+				"updatedAt":    time.Now(),
 			},
 		})
 
@@ -334,6 +370,6 @@ func UserUpdateAvatar(Username string, PhotoBase string) (interface{}, error) {
 		}
 		return result, nil
 	} else {
-		return gin.H{"error": "This user has been invalidated! Please contact admin!"}, nil
+		return gin.H{"error": "This user has been voided! Please contact admin!"}, nil
 	}
 }

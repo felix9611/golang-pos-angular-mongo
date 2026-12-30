@@ -292,6 +292,9 @@ func GetListProductFiles(id string) ([]models.ProductListFiles, error) {
 func DeleteProductFile(fileId string) (interface{}, error) {
 
 	objectID, err := primitive.ObjectIDFromHex(fileId)
+	if err != nil {
+		return nil, err
+	}
 
 	collectionFiles := GetProductFileListsCollection()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -447,10 +450,10 @@ func ListProductItemsWithFilters(req *dto.ListProductReqDto) ([]dto.ListProductD
 			return nil, err
 		}
 
-		productDetails.TypeName = tools.GetNestedValue(item, "producttype", "typeName").(string)
-		productDetails.TypeCode = tools.GetNestedValue(item, "producttype", "typeCode").(string)
-		productDetails.DeptName = tools.GetNestedValue(item, "department", "deptName").(string)
-		productDetails.DeptCode = tools.GetNestedValue(item, "department", "deptCode").(string)
+		productDetails.TypeName, _ = tools.GetNestedValue(item, "producttype", "typeName").(string)
+		productDetails.TypeCode, _ = tools.GetNestedValue(item, "producttype", "typeCode").(string)
+		productDetails.DeptName, _ = tools.GetNestedValue(item, "department", "deptName").(string)
+		productDetails.DeptCode, _ = tools.GetNestedValue(item, "department", "deptCode").(string)
 
 		LastResults = append(LastResults, productDetails)
 	}
@@ -481,6 +484,14 @@ func ListProductItems(req *dto.ListProductReqDto) (interface{}, error) {
 
 	if len(req.DeptIds) > 0 {
 		filters["deptId"] = bson.M{"$in": req.DeptIds}
+	}
+
+	if req.Page < 1 {
+		req.Page = 1
+	}
+
+	if req.Limit < 1 {
+		req.Limit = 1
 	}
 
 	skip := int64((req.Page - 1) * req.Limit)

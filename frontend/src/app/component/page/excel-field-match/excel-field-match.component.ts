@@ -1,11 +1,10 @@
 import { Component } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { RouterLink, RouterLinkActive, RouterOutlet, Router } from '@angular/router'
 import { FormsModule } from '@angular/forms'
-import { deleteApiWithAuth, getApiWithAuth, postApiWithAuth } from '../../../../tool/httpRequest-auth'
+import { getApiWithAuth, postApiWithAuth } from '../../../../tool/httpRequest-auth'
 import { NzTableModule } from 'ng-zorro-antd/table'
 import { NzButtonModule } from 'ng-zorro-antd/button'
-import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
+import { NzModalModule } from 'ng-zorro-antd/modal'
 import { NzInputModule } from 'ng-zorro-antd/input'
 import { NzFormModule } from 'ng-zorro-antd/form'
 import moment from 'moment'
@@ -45,10 +44,10 @@ export class ExcelFieldMatchComponent {
         const answer = findMenuItem(data, 'Excel Field Match', 'excel-field-matchs')
                             
             this.userRightInside = {
-                read: answer.read,
-                write: answer.write,
-                update: answer.update,
-                delete: answer.delete
+                read: answer?.read ?? false,
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false
             }
             console.log(this.userRightInside, 'answer')
         })
@@ -73,7 +72,7 @@ export class ExcelFieldMatchComponent {
     }
 
     editForm: ExcelFieldListForm = {
-        id: '',
+        _id: '',
         functionCode: '',
         functionName: '',
         functionType: '',
@@ -93,36 +92,17 @@ export class ExcelFieldMatchComponent {
         this.loadCodeType()
     }
 
-    onPageChange(page: number): void {
-        if (this.searchForm.page === page) return;
-
-        this.searchForm.page = page;
-        console.log('Page changed:', page);
-        this.loadRecordLists();
-    }
-
-    onPageSizeChange(limit: number): void {
-        if (this.searchForm.limit === limit) return;
-
-        this.searchForm.limit = limit;
-        this.searchForm.page = 1;
-
-        console.log('Page size changed:', limit);
-        this.loadRecordLists();
-    }
-
     async submitForm() {
-        const url = this.editForm.id === '' ? '/sys/excel-field-match/create' : `/sys/excel-field-match/update`
+        const url = this.editForm._id === '' ? '/sys/excel-field-match/create' : `/sys/excel-field-match/update`
 
         const res = await postApiWithAuth(url, {
-            
             ...this.editForm,
-            ...this.editForm.id ? { id: this.editForm.id} : {},
+            ...this.editForm._id ? { _id: this.editForm._id} : {},
         })
 
         if (res.error) {
             this.message.error(res.error)
-        } else if (!res.error) {
+        } else if (res.matchedCount === 1 || !res.error) {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadRecordLists()
@@ -141,13 +121,12 @@ export class ExcelFieldMatchComponent {
 
     closeDialog() {
         this.editForm = {
-            id: '',
+            _id: '',
             functionCode: '',
             functionName: '',
             functionType: '',
             fieldLists: []
         }
-            
         this.okText = 'Create'
         this.editFormDialog = false
     }
@@ -166,31 +145,34 @@ export class ExcelFieldMatchComponent {
 
         const res: any = await getApiWithAuth(url)
 
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Delete successful!')
-            this.closeRemoveDialog()
+        if (res.message) {
+            this.message.info(res.message)
             this.loadRecordLists()
+            this.closeRemoveDialog()
+        } else {
+            this.message.error(res.error)
         }
     }
 
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     async getOneData(id:string) {
         const res = await getApiWithAuth(`/sys/excel-field-match/one/${id}`)
-        this.editForm = res
-        this.okText = 'Update'
-        this.showDialog()
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
+            this.editForm = res
+            this.okText = 'Update'
+            this.showDialog()
+        }
     }
 
     codeTypeLists: any[] = []
     async loadCodeType() {
-        const data = await getApiWithAuth('/base/code-type/get-type/ExcelFieldMatch')
-        this.codeTypeLists = data.datas
+        this.codeTypeLists = await getApiWithAuth('/base/code-type/get-type/ExcelFieldMatch')
     }
 
     fieldAddRow(): void {

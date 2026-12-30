@@ -13,7 +13,7 @@
                     ></nz-range-picker>
                 </div>
                 <div>
-                    <input class="h-full" nz-input type="text" name="number" placeholder="Invoice No." [(ngModel)]="searchForm.invoiceNumber" />
+                    <input class="h-full" nz-input type="text" name="number" placeholder="Invoice No." [(ngModel)]="searchForm.number" />
                 </div>
                 
                 <div (click)="loadInvoiceLists()" class="border-1 border-[#54A4FF] hover:bg-[#2E7FDB] text-center px-1 py-2 rounded-lg">
@@ -66,7 +66,7 @@
                                 <td>
                                     <div class="flex gap-3">
                                         <div 
-                                            (click)="openDetail(data.id)"
+                                            (click)="openDetail(data._id)"
                                             class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
                                             Detail
                                         </div>

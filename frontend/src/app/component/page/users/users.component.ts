@@ -12,14 +12,14 @@ import { UserForm } from './interface'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { NzPaginationModule } from 'ng-zorro-antd/pagination'
 import { NzUploadFile, NzUploadModule } from 'ng-zorro-antd/upload'
-import { imgToBase64, uploadImgToBase64 } from '../../../../tool/imageUpload'
+import { uploadImgToBase64 } from '../../../../tool/imageUpload'
 import { Observable, Observer, Subscription } from 'rxjs'
 import { NzSelectModule } from 'ng-zorro-antd/select'
 import { findMenuItem } from '../../tool-function'
 import { UserStoreService } from '../../../../state/user.service'
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox'
-import { FilterListApi, ListOption } from '../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../components/filter-list-small/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../components/filter-list/filter-list.component'
 
 @Component({
     // selector: 'app-footer',
@@ -49,13 +49,14 @@ export class UsersComponent {
         private message: NzMessageService,
         private userStoreService: UserStoreService
     ) {
+
         this.rightSubscription = this.userStoreService.menuRole$.subscribe((data: any) => {
             const answer = findMenuItem(data, 'User', 'users')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false
                  // keep default value
             }
         })
@@ -78,11 +79,17 @@ export class UsersComponent {
     superAdmin: boolean = false
     manager: boolean = false
 
+    placeLists: any[] = []
+    async loadLocationList() {
+        const res = await getApiWithAuth('/base/location/getAll')
+        this.placeLists = res
+    }
+
     userRightInside: any = {
-        read: true,
-        write: true,
-        update: true,
-        delete: true
+        read: false,
+        write: false,
+        update: false,
+        delete: false
     }
 
 
@@ -90,18 +97,20 @@ export class UsersComponent {
         page: 1,
         limit: 10,
         deptIds: [],
-        roles: [],
-        placeIds: []
+        roleIds: [],
+        name: '',
     }
 
     editForm: UserForm=  {
-        id: '',
+        _id: '',
         username: '',
         avatarBase64: '',
-        email: '',
         deptIds: [],
+        email: '',
         roles: [],
-        placeIds: []
+        placeIds: [],
+        superAdmin: false,
+        manager: false
     }
 
     okText: string = 'Create'
@@ -149,32 +158,46 @@ export class UsersComponent {
     }
 
     async submitForm() {
-        const url = this.editForm.id === '' ? '/sys/user/create' : `/sys/user/update`
+        const url = this.editForm._id === '' ? '/sys/user/create-user' : `/sys/user/update-user`
 
-        const res = await postApiWithAuth(url, this.editForm.id? {
+        const res = await postApiWithAuth(url, this.editForm._id? {
             avatarBase64: this.avatarUrl ? this.avatarUrl : this.editForm.avatarBase64,
             ...this.editForm
         } : {
             key: '9@0UtWV:;}m@HkjHyVU=',
             userData: {
-                ...this.editForm,
                 avatarBase64: this.avatarUrl,
+                ...this.editForm
             }
         })
 
         if (res.error) {
             this.message.error(res.error)
-        } else if (!res.error) {
+        } else if (res.matchedCount === 1 || !res.error) {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadUserLists()
+
+            this.editForm = {
+                _id: '',
+                username: '',
+                avatarBase64: '',
+                deptIds: [],
+                email: '',
+                roles: [],
+                placeIds: [],
+                superAdmin: false,
+                manager: false
+            }
+
+            this.okText = 'Create'
         }
     }
 
     async loadUserLists() {
         const res = await postApiWithAuth('/sys/user/list', this.searchForm)
-        this.dataLists = res.data.lists
-        this.totals = res.data.total
+        this.dataLists = res.lists
+        this.totals = res.total
     }
 
     showDialog() {
@@ -182,17 +205,6 @@ export class UsersComponent {
     }
 
     closeDialog() {
-         this.editForm = {
-            id: '',
-            username: '',
-            avatarBase64: '',
-            deptIds: [],
-            email: '',
-            roles: [],
-            placeIds: []
-        }
-
-        this.okText = 'Create'
         this.editFormDialog = false
     }
 
@@ -210,12 +222,12 @@ export class UsersComponent {
 
         const res: any = await getApiWithAuth(url)
 
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Delete successful!')
-            this.closeRemoveDialog()
+        if (res.message) {
+            this.message.info(res.message)
             this.loadUserLists()
+            this.closeRemoveDialog()
+        } else {
+            this.message.error(res.error)
         }
     }
 
@@ -226,11 +238,10 @@ export class UsersComponent {
 
     async getOneData(id:string) {
         const res = await getApiWithAuth(`/sys/user/one/${id}`)
-         if (res.error) {
+        if (res.error) {
             this.message.error(res.error)
-        } else if (!res.error) {
+        } else {
             this.editForm = res
-            this.department = res.department
             this.okText = 'Update'
             this.showDialog()
         }
@@ -293,7 +304,7 @@ export class UsersComponent {
             this.deptTotal = res.length ?? 0
         
             this.deptOptions = this.depts.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.deptCode}`,
             }));
         
@@ -324,11 +335,11 @@ export class UsersComponent {
         try {
             const res = await postApiWithAuth(url, payload)
         
-            this.roles = res.data.lists ?? []
-            this.roleTotal = res.data.total ?? 0
+            this.roles = res.lists ?? []
+            this.roleTotal = res.total ?? 0
         
             this.roleOptions = this.roles.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.name}`,
             }));
         
@@ -364,7 +375,7 @@ export class UsersComponent {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode}`,
             }))
     

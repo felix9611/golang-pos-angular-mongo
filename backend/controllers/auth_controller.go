@@ -10,7 +10,6 @@ import (
 
 var (
 	identityKey = "username"
-	port        string
 )
 
 func HeyTongsHandler(c *gin.Context) {
@@ -42,7 +41,7 @@ func HeyTongsHandler(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Success      200      {object}  dto.AuthDataResponse
-// @Router       /asset/type/list [get]
+// @Router       /auth/user-profile [get]
 func GetUserDetails(c *gin.Context) {
 	userRaw, exists := c.Get(identityKey)
 	if !exists {
@@ -69,13 +68,11 @@ func GetUserDetails(c *gin.Context) {
 		return
 	}
 
-	c.JSON(200, gin.H{
-		"data": userDetails,
-	})
+	c.JSON(200, userDetails)
 }
 
 func RegisterAuthRoute(r *gin.RouterGroup, handle *jwt.GinJWTMiddleware) {
-	r.POST("/login", handle.LoginHandler)
+	r.POST("/auth/login", handle.LoginHandler)
 	auth := r.Group("/auth", handle.MiddlewareFunc())
 	{
 		auth.GET("/refresh_token", handle.RefreshHandler)

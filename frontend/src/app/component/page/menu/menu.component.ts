@@ -45,10 +45,10 @@ export class MenuListComponent implements OnInit {
             const answer = findMenuItem(data, 'Menu', 'menu')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                      // keep default value
             }
         })             
@@ -148,7 +148,7 @@ export class MenuListComponent implements OnInit {
 
         if (res.error) {
             this.message.error(res.error)
-        } else if (res.InsertedID || !res.error) {
+        } else if (res.matchedCount === 1 || !res.error) {
             this.message.success('Save successful!')
             this.closeEditDialog()
             this.loadSysMenuLists()
@@ -157,8 +157,13 @@ export class MenuListComponent implements OnInit {
     }
 
     async getDataById(id: string) {
-        this.okText = 'Update'
-        this.editForm = await getApiWithAuth(`/sys/menu/one/${id}`)
-        this.editDialogVisible = true
+        const res = await getApiWithAuth(`/sys/menu/one/${id}`)
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
+            this.editForm = res
+            this.okText = 'Update'
+            this.editDialogVisible = true
+        }
     }
-} 
+}  

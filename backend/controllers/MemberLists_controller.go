@@ -20,6 +20,13 @@ import (
 // @Success      200      {object}  dto.GeneralCreateResponseBody
 // @Router      /member/member-list/create [post]
 func CreateMember(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var member models.MemberLists
 	if err := c.ShouldBindJSON(&member); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -44,6 +51,13 @@ func CreateMember(c *gin.Context) {
 // @Success      200      {object}  models.MemberLists
 // @Router       /member/member-list/{id} [get]
 func GetOneMemberByID(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	assetItem, err := services.GetOneMemberById(id)
 	if err != nil {
@@ -62,6 +76,13 @@ func GetOneMemberByID(c *gin.Context) {
 // @Success      200      {object}  dto.GeneralUpdateResponse
 // @Router       /member/member-list/update [post]
 func UpdateMember(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var updateData models.MemberLists
 	if err := c.ShouldBindJSON(&updateData); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -118,6 +139,13 @@ func RemoveMember(c *gin.Context) {
 // @Success      200      {object}  []dto.MemberList
 // @Router       /member/member-list/list [post]
 func ListMemberLists(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.MemberListsDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -143,6 +171,13 @@ func ListMemberLists(c *gin.Context) {
 // @Success      200      {object}  []dto.MemberList
 // @Router       /member/member-list/list-member [post]
 func FindMembersByName(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.MemberListsByNameDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -168,6 +203,13 @@ func FindMembersByName(c *gin.Context) {
 // @Success      200      {object}  dto.GeneralUpdateResponse
 // @Router       /member/member-list/special-day/remove/{id} [delete]
 func RemoveMemberSpecialDay(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	res, err := services.VoidMemberSpecialDay(id)
 	if err != nil {

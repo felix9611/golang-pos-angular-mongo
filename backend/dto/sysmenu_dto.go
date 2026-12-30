@@ -11,7 +11,7 @@ type SysMenuList struct {
 }
 
 type SysMenuChildrens struct {
-	ID                primitive.ObjectID  `bson:"_id,omitempty" json:"id"`
+	ID                primitive.ObjectID  `bson:"_id,omitempty" json:"_id"`
 	MainId            string              `bson:"mainId" json:"mainId"`
 	Name              string              `bson:"name" json:"name"`
 	Icon              string              `bson:"icon" json:"icon"`
@@ -27,7 +27,7 @@ type SysMenuChildrens struct {
 }
 
 type SysMenuChildrenSencond struct {
-	ID                primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID                primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	MainId            string             `bson:"mainId" json:"mainId"`
 	Name              string             `bson:"name" json:"name"`
 	Icon              string             `bson:"icon" json:"icon"`
@@ -43,7 +43,7 @@ type SysMenuChildrenSencond struct {
 }
 
 type SysMenuMainId struct {
-	ID     primitive.ObjectID `bson:"_id" json:"id"`
+	ID     primitive.ObjectID `bson:"_id" json:"_id"`
 	MainId string             `bson:"mainId" json:"mainId"`
 	Name   string             `bson:"name" json:"name"`
 }

@@ -86,7 +86,7 @@ func GetBlacklistRecordById(c *gin.Context) {
 // @Produce      json
 // @Param        id   path      string  true  "Blacklist ID"
 // @Success      200      {object}  dto.GeneralUpdateInactiveResponseBody
-// @Router      /base/budget/void/{id} [delete]
+// @Router      /base/blacklist/void/{id} [delete]
 func InactiveBlacklistRecord(c *gin.Context) {
 	value, _ := c.Get(identityKey)
 	user, ok := value.(*auth.AuthUser)
@@ -117,7 +117,7 @@ func InactiveBlacklistRecord(c *gin.Context) {
 // @Produce      json
 // @Param        request  body      dto.BlackListsDto  true  "List Blacklists Request Body"
 // @Success      200      {object}  dto.BlackListsListing
-// @Router       /sys/budget/list [post]
+// @Router       /sys/blacklist/list [post]
 func ListPageBlacklistRecords(c *gin.Context) {
 	value, _ := c.Get(identityKey)
 	user, ok := value.(*auth.AuthUser)
@@ -131,17 +131,17 @@ func ListPageBlacklistRecords(c *gin.Context) {
 			"error": "Access denied",
 		})
 	} else {
-		var budgetPageDto dto.BlackListsDto
-		if err := c.ShouldBindJSON(&budgetPageDto); err != nil {
+		var blacklistPageDto dto.BlackListsDto
+		if err := c.ShouldBindJSON(&blacklistPageDto); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		budgets, err := services.ListBlacklistRecords(&budgetPageDto)
+		blacklists, err := services.ListBlacklistRecords(&blacklistPageDto)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to list budgets"})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load blacklists"})
 			return
 		}
-		c.JSON(http.StatusOK, budgets)
+		c.JSON(http.StatusOK, blacklists)
 	}
 }
 

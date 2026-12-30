@@ -3,7 +3,7 @@ export interface CreateProduct {
 }
 
 export interface ProductFormDto extends CreateProduct {
-    id: string
+    _id: string
     productCode: string
     productName: string
     itemCode: string
@@ -45,7 +45,7 @@ export interface ListProductLocationtRequestDto {
     page: number
     limit: number
     locationIds: string[]
-    assetCode: string
+    assetCode?: string
 }
 
 export interface ListInvRecordDto {

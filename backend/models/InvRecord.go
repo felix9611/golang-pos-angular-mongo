@@ -7,11 +7,11 @@ import (
 )
 
 type InventoryRecords struct {
-	ID        primitive.ObjectID `bson:"_id,omitempty"`
-	ProductId string             `bson:"ProductId,omitempty" json:"ProductId"`
-	LocFrom   string             `bson:"locFrom,omitempty" json:"locFrom"`
-	LocTo     string             `bson:"locTo,omitempty" json:"locTo"`
+	ID        primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
+	ProductId string             `bson:"ProductId" json:"ProductId"`
+	LocFrom   string             `bson:"locFrom" json:"locFrom"`
+	LocTo     string             `bson:"locTo" json:"locTo"`
 	Qty       float64            `bson:"qty" json:"qty"`
 	Cost      float64            `bson:"cost" json:"cost"`
-	CreatedAt time.Time          `bson:"createdAt,omitempty" json:"createdAt"`
+	CreatedAt time.Time          `bson:"createdAt" json:"createdAt"`
 }

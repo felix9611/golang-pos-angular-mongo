@@ -1,6 +1,6 @@
 <div class="bg-white px-[2rem]">
     @if (userRightInside.read) {
-        <div class="p-1">
+        <div class="p-1  lg:p-3">
             <div
                 class="py-2 overflow-auto"
             >
@@ -19,15 +19,13 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @for (data of dataTable.data; track data) {
-                            <tr>
-                                <td>{{data.actionName}}</td>
-                                <td>{{data.actionMethod}}</td>
-                                <td>{{data.actionFrom}}</td>
-                                <td>{{data.actionSuccess}}</td>
-                                <td>{{  dateFormat(data.createdAt)  }}</td>
-                            </tr>
-                        }
+                        <tr *ngFor="let data of dataTable.data">
+                            <td>{{data.actionName}}</td>
+                            <td>{{data.actionMethod}}</td>
+                            <td>{{data.actionFrom}}</td>
+                            <td>{{data.actionSuccess}}</td>
+                            <td>{{  dateFormat(data.createdAt)  }}</td>
+                        </tr>
                     </tbody>
                 </nz-table>
                 <nz-pagination 

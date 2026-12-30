@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"errors"
 	"golang-pos-mongo-backend/backend/config"
 	"golang-pos-mongo-backend/backend/dto"
 	"golang-pos-mongo-backend/backend/models"
@@ -116,9 +117,9 @@ func ProductLocationListWithFilter(req dto.ListProductLocationtRequestDto) ([]dt
 		productLocationDetails.ItemCode, _ = tools.GetNestedValue(item, "product", "itemCode").(string)
 		productLocationDetails.BrandCode, _ = tools.GetNestedValue(item, "product", "brandCode").(string)
 		productLocationDetails.BrandName, _ = tools.GetNestedValue(item, "product", "brandName").(string)
-		productLocationDetails.CostPrice = tools.GetFloat64(item, "product", "costPrice").(float64)
-		productLocationDetails.RetailPrice = tools.GetFloat64(item, "product", "retailPrice").(float64)
-		productLocationDetails.Unit = tools.GetNestedValue(item, "product", "unit").(string)
+		productLocationDetails.CostPrice, _ = tools.GetFloat64(item, "product", "costPrice").(float64)
+		productLocationDetails.RetailPrice, _ = tools.GetFloat64(item, "product", "retailPrice").(float64)
+		productLocationDetails.Unit, _ = tools.GetNestedValue(item, "product", "unit").(string)
 		productLocationDetails.PlaceCode, _ = tools.GetNestedValue(item, "location", "placeCode").(string)
 		productLocationDetails.PlaceName, _ = tools.GetNestedValue(item, "location", "placeName").(string)
 
@@ -129,9 +130,6 @@ func ProductLocationListWithFilter(req dto.ListProductLocationtRequestDto) ([]dt
 }
 
 func ProductLocationList(req dto.ListProductLocationtRequestDto) (interface{}, error) {
-	skip := int64((req.Page - 1) * req.Limit)
-	limit := int64(req.Limit)
-
 	collection := GetProductLocationsCollection()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -145,6 +143,16 @@ func ProductLocationList(req dto.ListProductLocationtRequestDto) (interface{}, e
 	if req.ProductCode != "" {
 		filters["productCode"] = req.ProductCode
 	}
+
+	if req.Page < 1 {
+		req.Page = 1
+	}
+	if req.Limit < 1 {
+		req.Limit = 10
+	}
+
+	skip := int64((req.Page - 1) * req.Limit)
+	limit := int64(req.Limit)
 
 	pipeline := mongo.Pipeline{
 		{{Key: "$match", Value: filters}},
@@ -226,12 +234,12 @@ func ProductLocationList(req dto.ListProductLocationtRequestDto) (interface{}, e
 func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 	productInfo, err := GetOneProductItemByID(entryData.ProductId)
 	if err != nil || productInfo == nil {
-		return gin.H{"error": "Product not found!"}, err
+		return gin.H{"error": "Product not found!", "status": false}, err
 	}
 
 	locationInfo, err := GetOneLocationById(entryData.LocationId)
 	if err != nil || locationInfo == nil {
-		return gin.H{"error": "Location not found!"}, err
+		return gin.H{"error": "Location not found!", "status": false}, err
 	}
 
 	collection := GetProductLocationsCollection()
@@ -246,6 +254,11 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 	var existingProductLocation models.ProductLocations
 	err = collection.FindOne(ctx, filter).Decode(&existingProductLocation)
 
+	productDetail, ok := productInfo.(*models.ProductLists)
+	if !ok || productDetail == nil {
+		return nil, errors.New("Invalid product data!")
+	}
+
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 
@@ -253,36 +266,36 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 				ProductId:  entryData.ProductId,
 				LocationId: entryData.LocationId,
 				Qty:        entryData.Qty,
-				TotalPrice: entryData.TotalPrice,
-				TotalCost:  entryData.TotalCost,
+				TotalPrice: productDetail.RetailPrice * entryData.Qty,
+				TotalCost:  productDetail.CostPrice * entryData.Qty,
 			}
 
 			if _, err := collection.InsertOne(ctx, productLocation); err != nil {
-				return gin.H{"error": "Failed to create new product location record!"}, err
+				return gin.H{"error": "Failed to create new product location record!", "status": false}, err
 			}
 
 			insertRecord := dto.InsertInvRecordDto{
 				ProductId: entryData.ProductId,
-				LocFrom:   entryData.LocationId,
+				LocFrom:   "",
 				LocTo:     entryData.LocationId,
 				Qty:       entryData.Qty,
-				Cost:      entryData.TotalCost,
+				Cost:      productDetail.CostPrice * entryData.Qty,
 			}
 
 			if _, err = InsertInventoryRecord(insertRecord); err != nil {
-				return gin.H{"error": "Failed to create new inventory record!"}, err
+				return gin.H{"error": "Failed to create new inventory record!", "status": false}, err
 			}
 
 			CreateActionRecord("Product Location Record Create", "POST", "Product Location", productLocation, "Success")
-			return gin.H{"message": "Product location record created successfully!"}, nil
+			return gin.H{"message": "Product location record created successfully!", "status": true}, nil
 		}
 
-		return gin.H{"error": "Database query failed!"}, err
+		return gin.H{"error": "Database query failed!", "status": false}, err
 	}
 
 	newQty := existingProductLocation.Qty + entryData.Qty
-	newTotalPrice := existingProductLocation.TotalPrice + entryData.TotalPrice
-	newTotalCost := existingProductLocation.TotalCost + entryData.TotalCost
+	newTotalPrice := existingProductLocation.TotalPrice + (productDetail.RetailPrice * entryData.Qty)
+	newTotalCost := existingProductLocation.TotalCost + (productDetail.CostPrice * entryData.Qty)
 
 	updateData := bson.M{
 		"$set": bson.M{
@@ -293,7 +306,7 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 	}
 
 	if _, err = collection.UpdateOne(ctx, filter, updateData); err != nil {
-		return gin.H{"error": "Failed to update product location record!"}, err
+		return gin.H{"error": "Failed to update product location record!", "status": false}, err
 	}
 
 	insertRecord := dto.InsertInvRecordDto{
@@ -301,11 +314,11 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 		LocFrom:   "",
 		LocTo:     entryData.LocationId,
 		Qty:       entryData.Qty,
-		Cost:      entryData.TotalCost,
+		Cost:      productDetail.CostPrice * entryData.Qty,
 	}
 
 	if _, err = InsertInventoryRecord(insertRecord); err != nil {
-		return gin.H{"error": "Failed to create new inventory record!"}, err
+		return gin.H{"error": "Failed to create new inventory record!", "status": false}, err
 	}
 
 	CreateActionRecord("Product Location Record Update", "PUT", "Product Location", existingProductLocation, "Success")
@@ -330,7 +343,7 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 	}
 
 	if productInfo == nil || locationFromInfo == nil || locationFToInfo == nil {
-		return gin.H{"error": "Product or Location not found!"}, err
+		return gin.H{"error": "Product or Location not found!", "status": false}, err
 	}
 
 	collection := GetProductLocationsCollection()
@@ -345,73 +358,71 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 
 	err = collection.FindOne(ctx, fromFilter).Decode(&fromProductLocation)
 	if err != nil {
-		return gin.H{"error": "Product location not found!"}, err
+		return gin.H{"error": "Product location not found!", "status": false}, err
 	}
 
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return gin.H{"error": "Oooops! No any data matched", "status": false}, err
-		}
+	if fromProductLocation.Qty < entryData.Qty {
+		return gin.H{"error": "Oooops! No any data matched", "status": false}, err
+	}
+
+	productDetail, ok := productInfo.(*models.ProductLists)
+	if !ok || productDetail == nil {
+		return nil, errors.New("Invalid product data!")
 	}
 
 	err = collection.FindOne(ctx, toFilter).Decode(&toProductLocation)
-
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
-			if err == mongo.ErrNoDocuments {
+			newQty := fromProductLocation.Qty - entryData.Qty
+			newTotalPrice := fromProductLocation.TotalPrice - (productDetail.RetailPrice * entryData.Qty)
+			newTotalCost := fromProductLocation.TotalCost - (productDetail.CostPrice * entryData.Qty)
 
-				newQty := fromProductLocation.Qty - entryData.Qty
-				newTotalPrice := fromProductLocation.TotalPrice - entryData.TotalPrice
-				newTotalCost := fromProductLocation.TotalCost - entryData.TotalCost
-
-				updateData := bson.M{
-					"$set": bson.M{
-						"qty":        newQty,
-						"totalPrice": newTotalPrice,
-						"totalCost":  newTotalCost,
-					},
-				}
-
-				if _, err = collection.UpdateOne(ctx, fromFilter, updateData); err != nil {
-					return gin.H{"error": "Failed to update product location record!"}, err
-				}
-
-				productLocation := models.ProductLocations{
-					ProductId:  entryData.ProductId,
-					LocationId: entryData.ToLocationId,
-					Qty:        entryData.Qty,
-					TotalPrice: entryData.TotalPrice,
-					TotalCost:  entryData.TotalCost,
-				}
-
-				if _, err := collection.InsertOne(ctx, productLocation); err != nil {
-					return gin.H{"error": "Failed to create new product location record!"}, err
-				}
-
-				recordQtys := 0 - entryData.Qty
-				insertRecord := dto.InsertInvRecordDto{
-					ProductId: entryData.ProductId,
-					LocFrom:   entryData.FromLocationId,
-					LocTo:     entryData.ToLocationId,
-					Qty:       recordQtys,
-					Cost:      entryData.TotalCost,
-				}
-
-				if _, err = InsertInventoryRecord(insertRecord); err != nil {
-					return gin.H{"error": "Failed to create new inventory record!"}, err
-				}
-
-				CreateActionRecord("Product Location Record Create", "POST", "Product Location", productLocation, "Success")
-				return gin.H{"message": "Product location record created successfully!"}, nil
+			updateData := bson.M{
+				"$set": bson.M{
+					"qty":        newQty,
+					"totalPrice": newTotalPrice,
+					"totalCost":  newTotalCost,
+				},
 			}
 
-			return gin.H{"error": "Database query failed!"}, err
+			if _, err = collection.UpdateOne(ctx, fromFilter, updateData); err != nil {
+				return gin.H{"error": "Failed to update product location record!", "status": false}, err
+			}
+
+			productLocation := models.ProductLocations{
+				ProductId:  entryData.ProductId,
+				LocationId: entryData.ToLocationId,
+				Qty:        entryData.Qty,
+				TotalPrice: productDetail.RetailPrice * entryData.Qty,
+				TotalCost:  productDetail.CostPrice * entryData.Qty,
+			}
+
+			if _, err := collection.InsertOne(ctx, productLocation); err != nil {
+				return gin.H{"error": "Failed to create new product location record!", "status": false}, err
+			}
+
+			recordQtys := 0 - entryData.Qty
+			insertRecord := dto.InsertInvRecordDto{
+				ProductId: entryData.ProductId,
+				LocFrom:   entryData.FromLocationId,
+				LocTo:     entryData.ToLocationId,
+				Qty:       recordQtys,
+				Cost:      productDetail.CostPrice * entryData.Qty,
+			}
+
+			if _, err = InsertInventoryRecord(insertRecord); err != nil {
+				return gin.H{"error": "Failed to create new inventory record!", "status": false}, err
+			}
+
+			CreateActionRecord("Product Location Record Create", "POST", "Product Location", productLocation, "Success")
+			return gin.H{"message": "Product location record created successfully!", "status": true}, nil
 		}
+		return nil, err
 	}
 
 	newQty := fromProductLocation.Qty - entryData.Qty
-	newTotalPrice := fromProductLocation.TotalPrice - entryData.TotalPrice
-	newTotalCost := fromProductLocation.TotalCost - entryData.TotalCost
+	newTotalPrice := fromProductLocation.TotalPrice - (productDetail.RetailPrice * entryData.Qty)
+	newTotalCost := fromProductLocation.TotalCost - (productDetail.CostPrice * entryData.Qty)
 
 	updateData := bson.M{
 		"$set": bson.M{
@@ -422,12 +433,12 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 	}
 
 	if _, err = collection.UpdateOne(ctx, fromFilter, updateData); err != nil {
-		return gin.H{"error": "Failed to update product location record!"}, err
+		return gin.H{"error": "Failed to update product location record!", "status": false}, err
 	}
 
 	newPlaceQty := toProductLocation.Qty + entryData.Qty
-	newPlaceTotalPrice := toProductLocation.TotalPrice + entryData.TotalPrice
-	newPlaceTotalCost := toProductLocation.TotalCost + entryData.TotalCost
+	newPlaceTotalPrice := toProductLocation.TotalPrice + (productDetail.RetailPrice * entryData.Qty)
+	newPlaceTotalCost := toProductLocation.TotalCost + (productDetail.CostPrice * entryData.Qty)
 
 	updateNewData := bson.M{
 		"$set": bson.M{
@@ -438,7 +449,7 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 	}
 
 	if _, err = collection.UpdateOne(ctx, toFilter, updateNewData); err != nil {
-		return gin.H{"error": "Failed to update product location record!"}, err
+		return gin.H{"error": "Failed to update product location record!", "status": false}, err
 	}
 
 	recordQtys := 0 - entryData.Qty
@@ -447,11 +458,11 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 		LocFrom:   entryData.FromLocationId,
 		LocTo:     entryData.ToLocationId,
 		Qty:       recordQtys,
-		Cost:      entryData.TotalCost,
+		Cost:      productDetail.CostPrice * entryData.Qty,
 	}
 
 	if _, err = InsertInventoryRecord(insertRecord); err != nil {
-		return gin.H{"error": "Failed to create new inventory record!"}, err
+		return gin.H{"error": "Failed to create new inventory record!", "status": false}, err
 	}
 
 	CreateActionRecord("Product Location Record Update", "PUT", "Product Location", toProductLocation, "Success")
@@ -462,16 +473,16 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 func StockOut(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 	productInfo, err := GetOneProductItemByID(entryData.ProductId)
 	if err != nil || productInfo == nil {
-		return gin.H{"error": "Product not found!"}, err
+		return gin.H{"error": "Product not found!", "status": false}, err
 	}
 
 	locationInfo, err := GetOneLocationById(entryData.LocationId)
 	if err != nil || locationInfo == nil {
-		return gin.H{"error": "Location not found!"}, err
+		return gin.H{"error": "Location not found!", "status": false}, err
 	}
 
 	if productInfo == nil || locationInfo == nil {
-		return gin.H{"error": "Invalid data!"}, err
+		return gin.H{"error": "Invalid data!", "status": false}, err
 	}
 
 	collection := GetProductLocationsCollection()
@@ -485,19 +496,23 @@ func StockOut(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
-			return gin.H{"error": "Product location record not found!"}, err
+			return nil, errors.New("Product location record not found!")
 		}
-
-		return gin.H{"errore": "Database query failed!"}, err
+		return gin.H{"error": "Database query failed!", "status": false}, err
 	}
 
 	if fromProductLocation.Qty < entryData.Qty {
-		return gin.H{"error": "Insufficient stock!"}, err
+		return gin.H{"error": "Insufficient stock!", "status": false}, err
+	}
+
+	productDetail, ok := productInfo.(*models.ProductLists)
+	if !ok || productDetail == nil {
+		return gin.H{"error": "Invalid product data!", "status": false}, err
 	}
 
 	newQty := fromProductLocation.Qty - entryData.Qty
-	newTotalPrice := fromProductLocation.TotalPrice - entryData.TotalPrice
-	newTotalCost := fromProductLocation.TotalCost - entryData.TotalCost
+	newTotalPrice := fromProductLocation.TotalPrice - (productDetail.RetailPrice * entryData.Qty)
+	newTotalCost := fromProductLocation.TotalCost - (productDetail.CostPrice * entryData.Qty)
 
 	updateData := bson.M{
 		"$set": bson.M{
@@ -508,7 +523,7 @@ func StockOut(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 	}
 
 	if _, err = collection.UpdateOne(ctx, fromFilter, updateData); err != nil {
-		return gin.H{"error": "Failed to update product location record!"}, err
+		return gin.H{"error": "Failed to update product location record!", "status": false}, err
 	}
 
 	recordQtys := 0 - entryData.Qty
@@ -517,11 +532,11 @@ func StockOut(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 		LocFrom:   entryData.LocationId,
 		LocTo:     "",
 		Qty:       recordQtys,
-		Cost:      entryData.TotalCost,
+		Cost:      productDetail.CostPrice * entryData.Qty,
 	}
 
 	if _, err = InsertInventoryRecord(insertRecord); err != nil {
-		return gin.H{"error": "Failed to create new inventory record!"}, err
+		return gin.H{"error": "Failed to create new inventory record!", "status": false}, err
 	}
 
 	CreateActionRecord("Product Location Record Update", "PUT", "Product Location", fromProductLocation, "Success")

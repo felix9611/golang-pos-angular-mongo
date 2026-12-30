@@ -1,5 +1,5 @@
 export interface ExcelFieldListForm {
-    id?: string,
+    _id?: string,
     functionCode: string
     functionName: string
     functionType: string

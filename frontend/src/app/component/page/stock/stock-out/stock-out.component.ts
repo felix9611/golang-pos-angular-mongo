@@ -19,23 +19,24 @@ import { NzMessageService } from 'ng-zorro-antd/message'
 import { ProductLocationListComponent } from '../product-location/product-location.component'
 import { Subscription } from 'rxjs'
 import { UserStoreService } from '../../../../../state/user.service'
-import { ListOption, FilterListApi } from '../../../components/filter-list/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
 
 @Component({
     imports: [
-        NzSelectModule, 
-        NzCheckboxModule, 
-        CommonModule, 
-        NzFormModule, 
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
-        NzPaginationModule, 
+        NzSelectModule,
+        NzCheckboxModule,
+        CommonModule,
+        NzFormModule,
+        NzButtonModule,
+        FormsModule,
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
+        NzPaginationModule,
         FormsModule,
         NzDatePickerModule,
-        MatIconModule, 
+        MatIconModule,
         MatButtonModule,
         NzInputNumberModule,
         ProductLocationListComponent,
@@ -43,7 +44,7 @@ import { ListOption, FilterListApi } from '../../../components/filter-list/filte
     ],
     templateUrl: './stock-out.component.html'
 })
-export class StockOutComponent {
+export class StockOutComponent implements OnInit {
     private userRightSubscription: Subscription
     constructor(
         private message: NzMessageService,
@@ -65,7 +66,12 @@ export class StockOutComponent {
         }
     }
 
+    ngOnInit(): void {
+        this.loadLocationList()
+    }
+
     superAdmin: boolean = false
+
     reloadProductLocation: boolean = true
 
     stockInForm: StockInOutProductLocationDto  = {
@@ -79,7 +85,7 @@ export class StockOutComponent {
     }
 
     productForm: ProductFormDto = {
-        id: '',
+        _id: '',
         productCode: '',
         productName: '',
         itemCode: '',
@@ -95,12 +101,19 @@ export class StockOutComponent {
         remark: ''
     }
 
+    locationList: any[] = []
+    async loadLocationList() {
+        if (this.superAdmin === true) {
+            this.locationList = await getApiWithAuth('/base/location/getAll')
+        }
+    }
+
     async productCodeChanged(event: any) {
         console.log(event)
         if (event) {
             
             const data = await getApiWithAuth(`/product/product-list/code/${event}`)
-            this.stockInForm.productId = data.id
+            this.stockInForm.productId = data._id
             this.productForm = data
         }
     }
@@ -122,7 +135,7 @@ export class StockOutComponent {
         }
 
         this.productForm = {
-            id: '',
+            _id: '',
             productCode: '',
             productName: '',
             itemCode: '',
@@ -142,14 +155,14 @@ export class StockOutComponent {
     async submitForm() {
         this.reloadProductLocation = false
         const res = await postApiWithAuth('/inventory/stock-out', this.stockInForm)
-        if (res.status === true) {
-            this.message.success(res.message)
+        if (!res.error) {
+            this.message.success('Stock out success!')
             this.reloadProductLocation = true
         } else {
-            this.message.error('Something error! Please try again!')
-            this.reloadProductLocation = true
+            this.message.error(res.error)
         }
     }
+
     // Location data
     placeTotal: number = 0
     places: any = []
@@ -176,7 +189,7 @@ export class StockOutComponent {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode} - ${a.placeName}`,
             }))
     

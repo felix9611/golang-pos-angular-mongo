@@ -18,11 +18,11 @@ export interface CreateProduct {
     description: string
     remark: string
     taxType: string
-    uploadProductFiles?: ProductFileDto[]
+    uploaProductFiles?: ProductFileDto[]
     productListFiles?: any[]
 }
 
 export interface ProductFormDto extends CreateProduct {
-    id?: string
+    _id?: string
     productCode?: string
 }

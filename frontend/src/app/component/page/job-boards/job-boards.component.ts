@@ -26,6 +26,7 @@ export class JobBoardsComponent  {
       this.yourUserData.avatar = data.avatarBase64
       this.yourUserData.username = data.username
       this.yourUserData.superAdmin = data.superAdmin
+      this.yourUserData.manager = data.manager
     })
   }
 
@@ -41,7 +42,8 @@ export class JobBoardsComponent  {
     _id: '',
     avatar: '',
     username: '',
-    superAdmin: false
+    superAdmin: false,
+    manager: false
   }
  
   jobs: Job[] = [];
@@ -143,11 +145,11 @@ export class JobBoardsComponent  {
     try {
       const res = await postApiWithAuth(url, payload);
 
-      this.members = res.data.lists ?? [];
-      this.memberTotal = res.data.total ?? 0;
+      this.members = res.lists ?? [];
+      this.memberTotal = res.total ?? 0;
 
       this.memberOptions = this.members.map((m: any) => ({
-        value: m.id,
+        value: String(m._id),
         label: m.username,
       }));
 
@@ -253,8 +255,8 @@ export class JobBoardsComponent  {
     try {
       const res = await postApiWithAuth(url, payload);
 
-      this.depts = res ?? [];
-      this.deptTotal = this.depts.length ?? 0;
+      this.depts = res.lists ?? [];
+      this.deptTotal = res.total ?? 0;
 
       this.deptOptions = this.depts.map((a: any) => ({
         value: a.deptCode,
@@ -494,12 +496,12 @@ export class JobBoardsComponent  {
 
   async open(job: Job) {
     if (job && job._id) {
-      this.selected = await getApiWithAuth(`/tasks/get-one/${job._id}`);
-     // this.tagText =  job.tags.join(', ');
-    //  this.labelText = job.labels.join(', ');
+      this.selected = await getApiWithAuth(`/tasks/get-one/${job._id}`)
     } else {
-       this.selected = structuredClone(job);
+      this.selected = structuredClone(job)
     }
+    this.tagText = (this.selected?.tags ?? []).join(', ')
+    this.labelText = (this.selected?.labels ?? []).join(', ')
     this.tab = 'details';
     this.error = '';
     this.comment = '';
@@ -511,12 +513,43 @@ export class JobBoardsComponent  {
     this.open(job)
   }
 
-  changeStatus(job: Job | null | undefined, status: number) {
-    if (!job?._id) return
+  async changeStatus(job: Job | null | undefined, status: number) {
+    if (!job?._id || job.status === status || this.savingMove) return
 
+    if (!(this.yourUserData.superAdmin || this.yourUserData.manager) && (status > 3 || job.status > 3)) {
+      this.jobs = this.jobs.map(item => (item._id === job._id ? { ...item } : item))
+      this.failNotify('You are not allowed to move this task')
+      return
+    }
+
+    const previousJobs = [...this.jobs]
+    this.savingMove = true
     this.jobs = this.jobs.map(item =>
       item._id === job._id ? { ...item, status } : item,
     )
+
+    try {
+      const res = await postApiWithAuth('/tasks/change-status', {
+        _id: job._id,
+        status,
+        sortOrder: job.sortOrder
+      })
+
+      if (res?.error) {
+        this.jobs = previousJobs
+        this.failNotify(res.error)
+        return
+      }
+
+      await this.loadJobLists()
+      this.notify('Updated successfully')
+    } catch (error) {
+      this.jobs = previousJobs
+      this.failNotify('Update failed, the tasks have been fallback')
+      console.error(error)
+    } finally {
+      this.savingMove = false
+    }
   }
 
   async save() {
@@ -591,7 +624,7 @@ export class JobBoardsComponent  {
       const previous = target[event.currentIndex - 1];
       const next = target[event.currentIndex + 1];
 
-      if (!(this.yourUserData.superAdmin || this.yourUserData.manager) && (status > 3 || target[0].status === 4 || target[0].status === 5)) {
+      if (!(this.yourUserData.superAdmin || this.yourUserData.manager) && (moved.status > 3 || status > 3)) {
         this.failNotify('You are not allowed to move this task')
         return
       } else {
@@ -616,16 +649,23 @@ export class JobBoardsComponent  {
           list.splice(event.currentIndex, 0, { ...moved, status });
         }
 
-        if (moved.status === status) return
+        if (event.previousContainer === event.container && event.previousIndex === event.currentIndex) return
 
         this.savingMove = true
 
       try {
-          await postApiWithAuth('/tasks/change-status', {
+          const res = await postApiWithAuth('/tasks/change-status', {
             _id: moved._id,
             status,
             sortOrder
           })
+
+          if (res?.error) {
+            this.jobs = previousJobs
+            this.failNotify(res.error)
+            return
+          }
+
           this.loadJobLists()
           this.notify('Updated successfully')
       } catch (error) {

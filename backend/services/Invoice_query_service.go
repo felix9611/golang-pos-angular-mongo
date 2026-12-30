@@ -5,6 +5,7 @@ import (
 	"errors"
 	"golang-pos-mongo-backend/backend/config"
 	"golang-pos-mongo-backend/backend/dto"
+	"regexp"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -71,18 +72,37 @@ func buildUnwind(path string) bson.D {
 // get filters setup
 func GetFilter(
 	query dto.DashboardReqFilterDto,
-) bson.M {
+) (bson.M, error) {
 
-	filters := bson.M{}
+	filters := bson.M{
+		"invoice.status": 1,
+	}
 
 	// createdAt != null
 	dateFilter := bson.M{
 		"$ne": nil,
 	}
 
-	if len(query.SalesDateRange) >= 2 {
-		dateFilter["$gte"] = query.SalesDateRange[0]
-		dateFilter["$lte"] = query.SalesDateRange[1]
+	// Date Range
+	if len(query.SalesDateRange) == 2 {
+		from, errDate := time.Parse(
+			time.RFC3339,
+			query.SalesDateRange[0],
+		)
+		if errDate != nil {
+			return nil, errDate
+		}
+
+		to, err := time.Parse(
+			time.RFC3339,
+			query.SalesDateRange[1],
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		dateFilter["$gte"] = from
+		dateFilter["$lte"] = to
 	}
 
 	filters["invoice.createdAt"] = dateFilter
@@ -107,19 +127,19 @@ func GetFilter(
 
 	if query.ProductCode != "" {
 		filters["product.productCode"] = bson.M{
-			"$regex":   query.ProductCode,
+			"$regex":   regexp.QuoteMeta(query.ProductCode),
 			"$options": "i",
 		}
 	}
 
 	if query.ProductName != "" {
 		filters["product.productName"] = bson.M{
-			"$regex":   query.ProductName,
+			"$regex":   regexp.QuoteMeta(query.ProductName),
 			"$options": "i",
 		}
 	}
 
-	return filters
+	return filters, nil
 }
 
 // get department set
@@ -282,7 +302,11 @@ func InvoiceGetByDataType(
 		return nil, errors.New("Invalid Value Field")
 	}
 
-	filters := GetFilter(query.Filter)
+	filters, filterErr := GetFilter(query.Filter)
+
+	if filterErr != nil {
+		return nil, filterErr
+	}
 
 	// Base aggregation pipeline
 	pipeline := mongo.Pipeline{

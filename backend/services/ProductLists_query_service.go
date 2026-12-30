@@ -16,13 +16,13 @@ func GetProductLocationFilter(req dto.DashboardReqFilterDto) (interface{}, error
 	filters := bson.M{}
 
 	if len(req.DeptIds) > 0 {
-		filters["deptId"] = bson.M{"$in": req.DeptIds}
+		filters["product.deptId"] = bson.M{"$in": req.DeptIds}
 	}
 	if len(req.TypeIds) > 0 {
-		filters["typeId"] = bson.M{"$in": req.TypeIds}
+		filters["product.typeId"] = bson.M{"$in": req.TypeIds}
 	}
 	if len(req.PlaceIds) > 0 {
-		filters["placeId"] = bson.M{"$in": req.PlaceIds}
+		filters["locationId"] = bson.M{"$in": req.PlaceIds}
 	}
 	return filters, nil
 }

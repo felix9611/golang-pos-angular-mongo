@@ -7,7 +7,7 @@ import (
 )
 
 type MemberLists struct {
-	Id                primitive.ObjectID  `bson:"_id,omitempty" json:"id,omitempty"`
+	Id                primitive.ObjectID  `bson:"_id,omitempty" json:"_id"`
 	MemberCode        string              `json:"memberCode" bson:"memberCode"`
 	Name              string              `json:"name" bson:"name"`
 	Address           string              `json:"address" bson:"address"`
@@ -23,7 +23,7 @@ type MemberLists struct {
 }
 
 type MemberSpecialDays struct {
-	Id        primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	Id        primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	MemberId  string             `json:"memberId" bson:"memberId"`
 	Name      string             `json:"name" bson:"name"`
 	Date      string             `json:"date" bson:"date"`

@@ -11,12 +11,12 @@ type GeneralUpdateResponse struct {
 
 type GeneralUpdateInactiveResponseBody struct {
 	Data    GeneralUpdateResponse `json:"data"`
-	Id      string                `json:"id"`
+	Id      string                `json:"_id"`
 	Message string                `json:"message"`
 }
 
 type GeneralCreateResponseBody struct {
-	Id string `json:"id"`
+	Id string `json:"_id"`
 }
 
 type DataResponse struct {

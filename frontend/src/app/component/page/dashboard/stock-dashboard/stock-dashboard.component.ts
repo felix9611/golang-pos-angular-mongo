@@ -18,8 +18,7 @@ import { NzDatePickerModule } from 'ng-zorro-antd/date-picker'
 import { UserStoreService } from '../../../../../state/user.service'
 import { findMenuItem } from '../../../tool-function'
 import { Subscription } from 'rxjs'
-import { ListOption } from '../../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
 
 @Component({
     standalone: true,
@@ -40,7 +39,7 @@ import { FilterListApiSmall } from '../../../components/filter-list-small/filter
     templateUrl: './stock-dashboard.component.html',
     // styleUrl: './invoice-dashboard.component.css',
 })
-export class StockDashboardComponent implements OnInit {
+export class StockDashboardComponent {
     private rightSubscription: Subscription
     private userRightSubscription: Subscription
     constructor(
@@ -51,16 +50,17 @@ export class StockDashboardComponent implements OnInit {
             const answer = findMenuItem(data, 'Dashboard', 'dashboard')
             this.userRightInside = {
                 read: answer?.read ?? false
-                    // keep default value
             }
         })
-
+        
         this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
+            if (!data?._id) return
             if (!(data.superAdmin || data.manager)) {
                 this.globalFilter.deptIds = data.deptIds
                 this.globalFilter.placeIds = data.placeIds
             }
-        })           
+            this.runSearch()
+        })
     }
 
     ngOnDestroy() {
@@ -72,32 +72,27 @@ export class StockDashboardComponent implements OnInit {
         }
     }
 
-
     userRightInside = {
         read: false
     }
 
-    ngOnInit(): void {
-        this.runSearch()
-        
-    }
-
     async runSearch() {
-        await this.getByDeptAndQtys()
-        await this.getByDeptAndPrice()
-        await this.getByTypeAndPrice()
-        await this.getByTypeAndQtys()
-        await this.getByLocationAndQtys() 
-        await this.getByLocationAndPrice()
-
-        await this.getInvintoryRecordQtys()
-        await this.getInvintoryRecordPrices()
+        await Promise.all([
+            this.getByDeptAndQtys(),
+            this.getByDeptAndPrice(),
+            this.getByTypeAndPrice(),
+            this.getByTypeAndQtys(),
+            this.getByLocationAndQtys(),
+            this.getByLocationAndPrice(),
+            this.getInvintoryRecordQtys(),
+            this.getInvintoryRecordPrices(),
+        ])
     }
 
     globalFilter: DashboardReqFilterDto = {
-        deptIds: [],
         placeIds: [],
-        typeIds: [],
+        deptIds: [],
+        typeIds: []
     }
 
     byTypeAndQtysLoading: boolean = false
@@ -473,7 +468,7 @@ export class StockDashboardComponent implements OnInit {
             this.departmentTotal = res.length ?? 0;
         
             this.departmentOptions = this.departments.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.deptCode} - ${a.deptName}`,
             }))
     
@@ -508,7 +503,7 @@ export class StockDashboardComponent implements OnInit {
             this.productTypeTotal = res.length ?? 0;
         
             this.productTypeOptions = this.productTypes.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.typeCode} - ${a.typeName}`,
             }))
     
@@ -544,7 +539,7 @@ export class StockDashboardComponent implements OnInit {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode}`,
             }))
     

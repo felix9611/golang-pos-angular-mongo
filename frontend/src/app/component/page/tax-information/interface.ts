@@ -1,5 +1,5 @@
 export interface TaxInfomationForm {
-    id?: string,
+    _id?: string,
     nationCode: string
     nationName: string
     countryCode: string

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, DestroyRef, inject, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { getApiWithAuth, postApiWithAuth } from '../../../../../tool/httpRequest-auth'
@@ -25,57 +25,63 @@ import { uploadImgToBase64 } from '../../../../../tool/imageUpload'
 import { FileViewComponent } from '../../../components/file-view-dialog/file-view-dialog.component'
 import { findMenuItem } from '../../../tool-function'
 import { UserStoreService } from '../../../../../state/user.service'
-import { FilterListApi, ListOption } from '../../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+// import { UploadComponentComponent } from '../../../components/upload-component/upload-component.component'
 
 @Component({
     // selector: 'app-footer',
     standalone: true,
     imports: [
-        CommonModule, 
+    CommonModule,
         NzFormModule,
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
+        NzButtonModule,
+        FormsModule,
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
         NzPaginationModule,
         NzSelectModule,
         NzDatePickerModule,
         NzCheckboxModule,
         NzInputNumberModule,
-        MatIconModule, 
-        MatButtonModule, 
+        MatIconModule,
+        MatButtonModule,
         NzUploadModule,
-        NzButtonModule, 
+        NzButtonModule,
         NzIconModule,
         NzModalModule,
         FileViewComponent,
-        FilterListApi,
-        FilterListApiSmall
+        FilterListApiSmall,
+        FilterListApi
     ],
     templateUrl: './product-form.component.html',
     styleUrl: './product-form.component.css',
 })
 export class ProductFormComponent implements OnInit {
     private rightSubscription: Subscription
+    private destroyRef = inject(DestroyRef)
     constructor(
         private route: ActivatedRoute, 
         private routeTo: Router,
         private message: NzMessageService,
         private userStoreService: UserStoreService
     ) {
-        this.changeEvent$.pipe(debounceTime(300)).subscribe(event => {
+        this.changeEvent$
+        .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+        .subscribe(event => {
             this.preAction(event.file.originFileObj);
         })
+        
         this.rightSubscription = this.userStoreService.menuRole$.subscribe((data: any) => {
             const answer = findMenuItem(data, 'Product List', 'product-list')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                  // keep default value
             }
         })
@@ -96,7 +102,7 @@ export class ProductFormComponent implements OnInit {
     private changeEvent$ = new Subject<NzUploadChangeParam>()
 
     editForm: ProductFormDto = {
-        id: '',
+        _id: '',
         productCode: '',
         productName: '',
         itemCode: '',
@@ -111,7 +117,7 @@ export class ProductFormComponent implements OnInit {
         description:  '',
         remark:  '',
         taxType: '',
-        uploadProductFiles: [],
+        uploaProductFiles: [],
         productListFiles: []
     }
 
@@ -130,6 +136,9 @@ export class ProductFormComponent implements OnInit {
         })
 
         this.loadCodeTypeList()
+        this.loadTypeList()
+        this.loadDeptList()
+        this.loadVendorList()
     }
 
     beforeUpload = (file: NzUploadFile, _fileList: NzUploadFile[]): Observable<boolean> =>
@@ -177,29 +186,49 @@ export class ProductFormComponent implements OnInit {
     }
 
     async getOne() {
-        this.editForm = await getApiWithAuth(`/product/product-list/one/${ this.theId}`)
-        console.log(this.editForm, 'k')
+        const res = await getApiWithAuth(`/product/product-list/one/${ this.theId}`)
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
+            this.editForm = res
+            this.editForm.productListFiles = await getApiWithAuth(`/product/product-list/load-file/${this.theId}`)
+        }
+    }
+
+    typeLists: any[] = []
+    async loadTypeList() {
+        this.typeLists = await getApiWithAuth('/product/product-type/getAll')
+    }
+
+    deptLists: any[] = []
+    async loadDeptList() {
+        this.deptLists = await getApiWithAuth('/sys/department/getAll')
+    }
+
+    vendorLists: any[] = []
+    async loadVendorList() {
+        this.vendorLists = await getApiWithAuth('/base/vendor/getAll')
     }
 
     async submitForm() {
-        const url = this.editForm.id ? '/product/product-list/update' : '/product/product-list/create'
-        this.editForm.uploadProductFiles = this.finalFileList
+        const url = this.editForm._id ? '/product/product-list/update' : '/product/product-list/create'
+        this.editForm.uploaProductFiles = this.finalFileList
 
         const res = await postApiWithAuth(url, this.editForm)
 
-        if (!res.error) {
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
             this.message.info('Data save successfully!')
             timer(2500).subscribe(() => {
                 this.routeTo.navigate(['/product-list'])
             })
-        } else {
-            this.message.error(res.error)
         }
     }
 
     resetForm() {
         this.editForm = {
-            id: '',
+            _id: '',
             productCode: '',
             productName: '',
             itemCode: '',
@@ -214,7 +243,7 @@ export class ProductFormComponent implements OnInit {
             description:  '',
             remark:  '',
             taxType: '',
-            uploadProductFiles: [],
+            uploaProductFiles: [],
             productListFiles: []
         }
     }
@@ -234,8 +263,7 @@ export class ProductFormComponent implements OnInit {
 
     codeTypeLists: any[] = []
     async loadCodeTypeList() {
-        const res = await getApiWithAuth('/base/code-type/get-type/Product-TaxType')
-        this.codeTypeLists = res.datas
+        this.codeTypeLists = await getApiWithAuth('/base/code-type/get-type/Product-TaxType')
     }
 //  Department data
     departmentTotal: number = 0
@@ -262,7 +290,7 @@ export class ProductFormComponent implements OnInit {
             this.departmentTotal = res.length ?? 0;
         
             this.departmentOptions = this.departments.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.deptCode} - ${a.deptName}`,
             }))
     
@@ -297,7 +325,7 @@ export class ProductFormComponent implements OnInit {
             this.productTypeTotal = res.length ?? 0;
         
             this.productTypeOptions = this.productTypes.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.typeCode} - ${a.typeName}`,
             }))
     
@@ -328,11 +356,11 @@ export class ProductFormComponent implements OnInit {
         try {
             const res = await postApiWithAuth(url, payload);
         
-            this.vendors = res ?? [];
+            this.vendors = res ?? []
             this.vendorTotal = res.length ?? 0;
         
             this.vendorOptions = this.vendors.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.vendorCode} - ${a.vendorName}`,
             }))
     
@@ -357,7 +385,7 @@ export class ProductFormComponent implements OnInit {
         body: Record<string, unknown>,
     ): Promise<ListOption[]> => {
         const payload = {
-          ...this.vendorSearchForm,
+          ...this.taxListSearchForm,
           ...body,
         }
     

@@ -17,25 +17,26 @@ import { NzModalModule } from 'ng-zorro-antd/modal'
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { ProductLocationListComponent } from '../product-location/product-location.component'
-import { Subscription } from 'rxjs'
 import { UserStoreService } from '../../../../../state/user.service'
-import { ListOption, FilterListApi } from '../../../components/filter-list/filter-list.component'
+import { Subscription } from 'rxjs'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
 
 @Component({
     imports: [
-        NzSelectModule, 
-        NzCheckboxModule, 
-        CommonModule, 
-        NzFormModule, 
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
-        NzPaginationModule, 
+        NzSelectModule,
+        NzCheckboxModule,
+        CommonModule,
+        NzFormModule,
+        NzButtonModule,
+        FormsModule,
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
+        NzPaginationModule,
         FormsModule,
         NzDatePickerModule,
-        MatIconModule, 
+        MatIconModule,
         MatButtonModule,
         NzInputNumberModule,
         ProductLocationListComponent,
@@ -43,7 +44,7 @@ import { ListOption, FilterListApi } from '../../../components/filter-list/filte
     ],
     templateUrl: './stock-move.component.html'
 })
-export class StockMoveComponent {
+export class StockMoveComponent implements OnInit {
     private userRightSubscription: Subscription
     constructor(
         private message: NzMessageService,
@@ -51,9 +52,6 @@ export class StockMoveComponent {
     ) {
         this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
             this.superAdmin = data.superAdmin
-            if (data.superAdmin !== true) {
-                this.locationList = data.locations
-            }
         })
     }
 
@@ -62,6 +60,8 @@ export class StockMoveComponent {
             this.userRightSubscription.unsubscribe()
         }
     }
+
+    ngOnInit(): void {}
 
     superAdmin: boolean = false
     reloadProductLocation: boolean = true
@@ -79,7 +79,7 @@ export class StockMoveComponent {
     }
 
     productForm: ProductFormDto = {
-        id: '',
+        _id: '',
         productCode: '',
         productName: '',
         itemCode: '',
@@ -95,20 +95,12 @@ export class StockMoveComponent {
         remark: ''
     }
 
-    locationList: any[] = []
-    async loadLocationList() {
-        if (this.superAdmin === true) {
-            const data = await getApiWithAuth('/base/location/all')
-            this.locationList = data.data
-        }
-    }
-
     async productCodeChanged(event: any) {
         console.log(event)
         if (event) {
             
             const data = await getApiWithAuth(`/product/product-list/code/${event}`)
-            this.stockInForm.productId = data.id
+            this.stockInForm.productId = data._id
             this.productForm = data
         }
     }
@@ -132,7 +124,7 @@ export class StockMoveComponent {
         }
 
         this.productForm = {
-            id: '',
+            _id: '',
             productCode: '',
             productName: '',
             itemCode: '',
@@ -152,11 +144,10 @@ export class StockMoveComponent {
     async submitForm() {
         this.reloadProductLocation = false
         const res = await postApiWithAuth('/inventory/stock-move', this.stockInForm)
-        if (res.status === true) {
-            this.message.success(res.message)
-            this.reloadProductLocation = true
-        } else {
+        if (res.error) {
             this.message.error(res.error)
+        } else {
+            this.message.success('Stock out success!')
             this.reloadProductLocation = true
         }
     }
@@ -186,7 +177,7 @@ export class StockMoveComponent {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode} - ${a.placeName}`,
             }))
     

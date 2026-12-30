@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, DestroyRef, inject, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { UserStoreService } from '../../../../state/user.service'
 import { NzFormModule } from 'ng-zorro-antd/form'
@@ -10,10 +10,11 @@ import { postApiWithAuth } from '../../../../tool/httpRequest-auth'
 import { NzIconModule } from 'ng-zorro-antd/icon'
 import { NzUploadFile, NzUploadModule } from 'ng-zorro-antd/upload'
 import { Observable, Observer } from 'rxjs'
-import { getBase64, uploadImgToBase64 } from '../../../../tool/imageUpload'
+import { uploadImgToBase64 } from '../../../../tool/imageUpload'
 import { NzTableModule } from 'ng-zorro-antd/table'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import moment from 'moment'
-import { UserInfo } from '../../../../state/interface'
+
 @Component({
     // selector: 'app-footer',
     imports: [CommonModule, NzFormModule, NzInputModule, FormsModule, NzModalModule, NzIconModule, NzUploadModule, NzTableModule],
@@ -21,24 +22,19 @@ import { UserInfo } from '../../../../state/interface'
     styleUrl: './user-info.component.css',
 })
 export class UserInfoComponent implements OnInit {
+    private destroyRef = inject(DestroyRef)
     constructor(private userService: UserStoreService, private message: NzMessageService) {}
 
     userInfo: any = { 
         _id: '',
         username: '',
         accessToken: '',
-        roles: [],
-        deptIds: [],
-        departments: [],
         avatarBase64: '',
-        email: '',
-        lastLogin: '',
+        deptId: 0,
+        roleIds: [],
         roleLists: [],
-        loginRecords: [],
-        superAdmin: false,
-        manager: false,
-        placeIds: [],
-        locations: [],
+        email: '', 
+        loginRecords: []
     }
 
     resetPwForm: any = {
@@ -51,12 +47,12 @@ export class UserInfoComponent implements OnInit {
     resetPwDialog: boolean = false
 
     ngOnInit() {
-        this.userService.user$.subscribe(user => {
-            console.log(user)
-            this.userInfo = user
-            
+        this.userService.user$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(user => {
+                this.userInfo = user
         })
-    } 
+    }  
 
     openResetPWDialog() {
         this.resetPwDialog = true
@@ -67,21 +63,25 @@ export class UserInfoComponent implements OnInit {
     }
 
     async submitForm() {
-        if (this.resetPwForm.newPassword === this.resetPwForm.againNewPassword) {
-            const res = await postApiWithAuth('/sys/user/user-self/update-password', {   username: this.userInfo.username, newPassword: this.resetPwForm.newPassword })
+        
+        const newPassword = typeof this.resetPwForm.newPassword === 'string' ? this.resetPwForm.newPassword : ''
+        const againNewPassword = typeof this.resetPwForm.againNewPassword === 'string' ? this.resetPwForm.againNewPassword : ''
+        
+        if (newPassword.length < 8) {
+            this.message.error('Password must length 8 digits or over!')
+        } else if (newPassword !== againNewPassword) {
+            this.message.error('Two passwords are inconsistent!')    
+        } else {
+            const res = await postApiWithAuth('/sys/user/user-self/update-password', {  password: newPassword })
 
-            if (res.result.ModifiedCount === 1) {
-                this.message.info('Reset password successfully!')
+            if (res?.renew === true) {
+                this.message.info(res.message)
                 this.closeResetPWDialog()
             } else {
-                this.message.error(res.msg)
-            }
-            
-        } else {
-            this.message.error('Two passwords are inconsistent!')
+                this.message.error(res?.error || res?.message || 'Update failed')
+            }  
         }
     }
-
     // upload
 
     loading = false
@@ -115,9 +115,9 @@ export class UserInfoComponent implements OnInit {
 
 
     async handleUpdateAvatar() {
-        const response = await postApiWithAuth('/sys/user/user-self/update-avatar', { photo: this.avatarUrl, username: this.userInfo.username })
+        const response = await postApiWithAuth('/sys/user/user-self/update-avatar', { photo: this.avatarUrl})
 
-        if (response.result.ModifiedCount === 1) {
+        if (response.matchedCount) {
             this.message.success('Update success!')
             this.userService.loadUserInfo()
             this.avatarUrl = ''
@@ -127,6 +127,6 @@ export class UserInfoComponent implements OnInit {
     }
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(data).format('DD-MM-YYYY HH:mm') : null
     }
 }

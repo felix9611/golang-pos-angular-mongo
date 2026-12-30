@@ -1,5 +1,5 @@
 export interface VendorForm {
-    id?: string,
+    _id?: string,
     vendorCode: string
     vendorName: string
     vendorOtherName?: string

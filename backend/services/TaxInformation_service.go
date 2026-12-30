@@ -24,7 +24,7 @@ func BatchCreateTaxInformation(TaxInfos []models.TaxInformations) (interface{}, 
 		result, _ := CreateTaxInformation(&taxInfo)
 
 		if result == nil {
-			return "failed to create vendor", nil
+			return "failed to create tax information", nil
 		}
 	}
 
@@ -121,8 +121,8 @@ func VoidOneTaxInformation(id string) (interface{}, error) {
 
 		result, err := collection.UpdateOne(ctx, filter, bson.M{
 			"$set": bson.M{
-				"status":     0,
-				"updated_at": time.Now(),
+				"status":    0,
+				"updatedAt": time.Now(),
 			},
 		})
 
@@ -171,31 +171,31 @@ func TaxInformationListWithoutPagination(pageDto *dto.TaxInformationListDTO) (in
 
 	filter := bson.M{"status": 1}
 
+	var andFilters []bson.M
+
 	if pageDto.NameCode != "" {
-		filter = bson.M{
-			"status": 1,
-			"$or": []bson.M{
-				{"nationCode": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
-				{"nationName": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
-				{"countryCode": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
-				{"countryName": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
-			},
-		}
+		andFilters = append(andFilters, bson.M{"$or": []bson.M{
+			{"nationCode": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
+			{"nationName": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
+			{"countryCode": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
+			{"countryName": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
+		}})
 	}
 
 	if pageDto.Tax != "" {
-		filter = bson.M{
-			"status": 1,
-			"$or": []bson.M{
-				{"taxType": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
-				{"taxCode": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
-				{"taxName": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
-			},
-		}
+		andFilters = append(andFilters, bson.M{"$or": []bson.M{
+			{"taxType": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
+			{"taxCode": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
+			{"taxName": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
+		}})
+	}
+
+	if len(andFilters) > 0 {
+		filter["$and"] = andFilters
 	}
 
 	findOptions := options.Find()
-	findOptions.SetSort(bson.D{{Key: "created_at", Value: -1}})
+	findOptions.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 
 	cursor, err := collection.Find(ctx, filter, findOptions)
 	if err != nil {
@@ -235,27 +235,27 @@ func TaxInformationList(pageDto *dto.TaxInformationListDTO) (interface{}, error)
 
 	filter := bson.M{"status": 1}
 
+	var andFilters []bson.M
+
 	if pageDto.NameCode != "" {
-		filter = bson.M{
-			"status": 1,
-			"$or": []bson.M{
-				{"nationCode": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
-				{"nationName": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
-				{"countryCode": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
-				{"countryName": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
-			},
-		}
+		andFilters = append(andFilters, bson.M{"$or": []bson.M{
+			{"nationCode": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
+			{"nationName": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
+			{"countryCode": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
+			{"countryName": bson.M{"$regex": pageDto.NameCode, "$options": "i"}},
+		}})
 	}
 
 	if pageDto.Tax != "" {
-		filter = bson.M{
-			"status": 1,
-			"$or": []bson.M{
-				{"taxType": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
-				{"taxCode": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
-				{"taxName": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
-			},
-		}
+		andFilters = append(andFilters, bson.M{"$or": []bson.M{
+			{"taxType": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
+			{"taxCode": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
+			{"taxName": bson.M{"$regex": pageDto.Tax, "$options": "i"}},
+		}})
+	}
+
+	if len(andFilters) > 0 {
+		filter["$and"] = andFilters
 	}
 
 	count, errCount := collection.CountDocuments(ctx, filter)
@@ -270,7 +270,7 @@ func TaxInformationList(pageDto *dto.TaxInformationListDTO) (interface{}, error)
 	findOptions := options.Find()
 	findOptions.SetSkip(skip)
 	findOptions.SetLimit(limit)
-	findOptions.SetSort(bson.D{{Key: "created_at", Value: -1}})
+	findOptions.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 
 	cursor, err := collection.Find(ctx, filter, findOptions)
 	if err != nil {

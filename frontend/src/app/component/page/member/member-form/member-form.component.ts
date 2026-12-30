@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core'
-import { deleteApiWithAuth, getApiWithAuth, postApiWithAuth } from '../../../../../tool/httpRequest-auth'
+import { getApiWithAuth, postApiWithAuth } from '../../../../../tool/httpRequest-auth'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { NzInputModule } from 'ng-zorro-antd/input'
@@ -47,7 +47,7 @@ export class MemberFormComponent implements OnInit {
     }
 
     editForm: MemberForm = {
-        id: '',
+        _id: '',
         memberCode: '',
         name: '',
         address: '',
@@ -56,7 +56,8 @@ export class MemberFormComponent implements OnInit {
         fax: '',
         classId: '',
         remark: '',
-        memberSpecialDays: []
+        memberSpecialDays: [],
+        status: 0
     }
     
     specialDayForm: MemberSpecialDay = {
@@ -69,13 +70,13 @@ export class MemberFormComponent implements OnInit {
 
     memberClassList: any[] = []
     async loadMemberClassList() {
-        this.memberClassList = await getApiWithAuth('/member/member-class/all')
+        this.memberClassList = await getApiWithAuth('/member/member-class/getAll')
     }
 
 
     resetForm() {
         this.editForm = {
-            id: '',
+            _id: '',
             memberCode: '',
             name: '',
             address: '',
@@ -84,7 +85,8 @@ export class MemberFormComponent implements OnInit {
             fax: '',
             classId: '',
             remark: '',
-            memberSpecialDays: []
+            memberSpecialDays: [],
+            status: 0
         }
         this.specialDayForm = {
             name: '',
@@ -94,7 +96,12 @@ export class MemberFormComponent implements OnInit {
     }
 
     async getOne() {
-        this.editForm = await getApiWithAuth(`/member/member-list/one/${this.theId}`)
+        const res = await getApiWithAuth(`/member/member-list/one/${this.theId}`)
+        if (res.error) {
+            this.message.error(res.error)
+        } else {
+            this.editForm = res
+        }
     }
 
     dateFormat(data: string) {
@@ -112,29 +119,28 @@ export class MemberFormComponent implements OnInit {
 
     async removeRowSpecialDay(index: number, id?: string) {
         if (id) {
-            const res = await deleteApiWithAuth(`/member/member-list/special-day/remove/${id}`)
-            if (res.message) {
-                this.message.info(res.message)
-                this.editForm.memberSpecialDays.splice(index, 1)
-            } else {
+            const res = await getApiWithAuth(`/member/member-list/special-day/remove/${id}`)
+            if (res.error) {
                 this.message.error(res.error)
+            } else {
+                this.editForm.memberSpecialDays.splice(index, 1)
             }
+            
         } else {
-            this.message.error('Invalid data')
+            this.message.error('Can not remove')
         }
     }
 
     async submitForm() {
         const res = await postApiWithAuth(
-            this.editForm.id ? '/member/member-list/update' : '/member/member-list/create', 
+            this.editForm._id ? '/member/member-list/update' : '/member/member-list/create', 
             this.editForm
         )
 
         if (res.error) {
             this.message.info(res.error)
-        } else {
-            this.message.success('Create successful!')
-            this.backToList()
+        } else if (res.matchedCount === 1 || !res.error) {
+            this.message.success('Save successful!')
         }
     }
 

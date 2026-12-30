@@ -11,23 +11,17 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 
 	"github.com/gin-gonic/gin"
-	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	// "errors"
 	// "log"
 )
 
-func GetDepartmentCollection() *mongo.Collection {
-	collection := config.GetCollection("departments")
-	return collection
-}
-
-func BatchCreateDepartment(departments []models.Department) (interface{}, error) {
+func BatchCreateDepartments(departments []models.Department) (interface{}, error) {
 	for _, department := range departments {
-		result, _ := CreateDepartment(&department)
+		_, err := CreateDepartment(&department)
 
-		if result == nil {
-			return gin.H{"message": "failed to create department"}, nil
+		if err != nil {
+			return gin.H{"error": "failed to batch create department"}, nil
 		}
 	}
 
@@ -35,15 +29,17 @@ func BatchCreateDepartment(departments []models.Department) (interface{}, error)
 }
 
 func CreateDepartment(department *models.Department) (interface{}, error) {
-	collection := GetDepartmentCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
 
 	filter := bson.M{"status": 1, "deptCode": department.DeptCode, "deptName": department.DeptName}
 
+	// Check if a Department with the same name already exists
+	collection := config.GetCollection("departments")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	count, err := collection.CountDocuments(ctx, filter)
 	if err != nil {
-		return gin.H{"error": "Failed to create department"}, err
+		return nil, err
 	}
 
 	if count == 0 {
@@ -64,7 +60,7 @@ func CreateDepartment(department *models.Department) (interface{}, error) {
 
 		result, err := collection.InsertOne(ctx, department)
 		if err != nil {
-			return gin.H{"error": "Failed to create department"}, err
+			return nil, err
 		}
 
 		CreateActionRecord("Department Create", "POST", "Department", department, "Success")
@@ -72,13 +68,15 @@ func CreateDepartment(department *models.Department) (interface{}, error) {
 		return result, nil
 	} else {
 		CreateActionRecord("Department Create", "POST", "Department", department, "Failed")
-		return gin.H{"error": "Department already exists or not found"}, nil
+		return gin.H{"error": "This department already exists"}, nil
 	}
 }
 
 func GetAllDepartments() ([]*models.Department, error) {
-	collection := GetDepartmentCollection()
+	collection := config.GetCollection("departments")
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+
 	defer cancel()
 
 	var departments []*models.Department
@@ -87,6 +85,7 @@ func GetAllDepartments() ([]*models.Department, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer cursor.Close(ctx)
 
 	for cursor.Next(ctx) {
 		var department models.Department
@@ -96,12 +95,15 @@ func GetAllDepartments() ([]*models.Department, error) {
 		}
 		departments = append(departments, &department)
 	}
+	if err := cursor.Err(); err != nil {
+		return nil, err
+	}
 
 	return departments, nil
 }
 
 func GetDepartmentsByIds(ids []primitive.ObjectID) ([]models.Department, error) {
-	collection := GetDepartmentCollection()
+	collection := config.GetCollection("departments")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -125,9 +127,7 @@ func GetDepartmentsByIds(ids []primitive.ObjectID) ([]models.Department, error) 
 }
 
 func GetOneDepartment(id string) (interface{}, error) {
-	collection := GetDepartmentCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("departments")
 
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -138,22 +138,23 @@ func GetOneDepartment(id string) (interface{}, error) {
 
 	var department models.Department
 
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	err = collection.FindOne(ctx, filter).Decode(&department)
 	if err != nil {
 		return nil, err
 	}
 
 	if department.Status == 0 {
-		return gin.H{"message": "Department not found"}, nil
+		return gin.H{"error": "Department is voided"}, nil
 	} else {
 		return &department, nil
 	}
 }
 
 func VoidDepartmentById(id string) (interface{}, error) {
-	collection := GetDepartmentCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("departments")
 
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -163,6 +164,9 @@ func VoidDepartmentById(id string) (interface{}, error) {
 	filter := bson.M{"_id": objectID}
 
 	var dept models.Department
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
 	err = collection.FindOne(ctx, filter).Decode(&dept)
 
@@ -185,17 +189,15 @@ func VoidDepartmentById(id string) (interface{}, error) {
 
 		CreateActionRecord("Department Void", "DELETE", "Department", dept, "Success")
 
-		return result.ModifiedCount, nil
+		return result, nil
 	} else {
 		CreateActionRecord("Department Void", "DELETE", "Department", dept, "Failed")
-		return gin.H{"message": "Department is already voided"}, nil
+		return gin.H{"error": "Department is voided"}, nil
 	}
 }
 
 func UpdateDeptById(id string, updateData *models.Department) (interface{}, error) {
-	collection := GetDepartmentCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	collection := config.GetCollection("departments")
 
 	objectID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -204,6 +206,9 @@ func UpdateDeptById(id string, updateData *models.Department) (interface{}, erro
 
 	filter := bson.M{"_id": objectID, "status": 1}
 
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	var checkDept models.Department
 	err = collection.FindOne(ctx, filter).Decode(&checkDept)
 	if err != nil {
@@ -211,6 +216,7 @@ func UpdateDeptById(id string, updateData *models.Department) (interface{}, erro
 	}
 
 	if checkDept.Status == 1 {
+		updateData.Status = checkDept.Status
 		updateData.UpdatedAt = time.Now()
 
 		result, err := collection.UpdateOne(ctx, filter, bson.M{
@@ -225,12 +231,12 @@ func UpdateDeptById(id string, updateData *models.Department) (interface{}, erro
 		return result, nil
 	} else {
 		CreateActionRecord("Department Update", "POST", "Department", updateData, "Failed")
-		return gin.H{"message": "Department is already voided"}, nil
+		return gin.H{"error": "Department is voided"}, nil
 	}
 }
 
 func DepartmentListWithFilters(pageDto *dto.DepartmentPageDto, ids []primitive.ObjectID) (interface{}, error) {
-	collection := GetDepartmentCollection()
+	collection := config.GetCollection("departments")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -239,8 +245,8 @@ func DepartmentListWithFilters(pageDto *dto.DepartmentPageDto, ids []primitive.O
 		filter = bson.M{
 			"status": 1,
 			"$or": []bson.M{
-				{"dept_name": bson.M{"$regex": pageDto.Name, "$options": "i"}},
-				{"dept_code": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+				{"deptName": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+				{"deptCode": bson.M{"$regex": pageDto.Name, "$options": "i"}},
 			},
 		}
 	}
@@ -250,7 +256,7 @@ func DepartmentListWithFilters(pageDto *dto.DepartmentPageDto, ids []primitive.O
 	}
 
 	findOptions := options.Find()
-	findOptions.SetSort(bson.D{{Key: "created_at", Value: -1}})
+	findOptions.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 
 	cursor, err := collection.Find(ctx, filter, findOptions)
 	if err != nil {
@@ -276,9 +282,6 @@ func DepartmentListWithFilters(pageDto *dto.DepartmentPageDto, ids []primitive.O
 }
 
 func DepartmentList(pageDto *dto.DepartmentPageDto) (interface{}, error) {
-	collection := GetDepartmentCollection()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
 
 	if pageDto.Page < 1 {
 		pageDto.Page = 1
@@ -288,13 +291,17 @@ func DepartmentList(pageDto *dto.DepartmentPageDto) (interface{}, error) {
 		pageDto.Limit = 10
 	}
 
+	collection := config.GetCollection("departments")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	filter := bson.M{"status": 1}
 	if pageDto.Name != "" {
 		filter = bson.M{
 			"status": 1,
 			"$or": []bson.M{
-				{"dept_name": bson.M{"$regex": pageDto.Name, "$options": "i"}},
-				{"dept_code": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+				{"deptName": bson.M{"$regex": pageDto.Name, "$options": "i"}},
+				{"deptCode": bson.M{"$regex": pageDto.Name, "$options": "i"}},
 			},
 		}
 	}
@@ -310,7 +317,7 @@ func DepartmentList(pageDto *dto.DepartmentPageDto) (interface{}, error) {
 	findOptions := options.Find()
 	findOptions.SetSkip(skip)
 	findOptions.SetLimit(limit)
-	findOptions.SetSort(bson.D{{Key: "created_at", Value: -1}})
+	findOptions.SetSort(bson.D{{Key: "createdAt", Value: -1}})
 
 	cursor, err := collection.Find(ctx, filter, findOptions)
 	if err != nil {
@@ -336,19 +343,8 @@ func DepartmentList(pageDto *dto.DepartmentPageDto) (interface{}, error) {
 
 }
 
-func BatchCreateDepartments(departments []models.Department) (interface{}, error) {
-	for _, department := range departments {
-		result, _ := CreateDepartment(&department)
-		if result == nil {
-			return gin.H{"message": "failed to create department"}, nil
-		}
-	}
-
-	return gin.H{"message": "batch insert completed"}, nil
-}
-
 func DepartmentDataFinder(deptCode string, deptName string) (models.Department, error) {
-	collection := GetDepartmentCollection()
+	collection := config.GetCollection("departments")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 

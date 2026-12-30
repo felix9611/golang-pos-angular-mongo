@@ -3,7 +3,7 @@ package models
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type ReturnInvoice struct {
-	ID               primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ID               primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	InvoiceNumber    string             `json:"invoiceNumber" bson:"invoiceNumber"`
 	ReturnDate       string             `json:"returnDate" bson:"returnDate"`
 	ReturnReason     string             `json:"returnReason" bson:"returnReason"`
@@ -22,7 +22,7 @@ type ReturnInvoice struct {
 }
 
 type ReturnInvoiceItem struct {
-	ID              primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ID              primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	ReturnDataId    string             `json:"returnDataId" bson:"returnDataId"`
 	ReturnInvoiceId string             `json:"returnInvoiceId" bson:"returnInvoiceId"`
 	ProductId       string             `json:"productId" bson:"productId"`

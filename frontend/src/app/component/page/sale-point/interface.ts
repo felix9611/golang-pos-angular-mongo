@@ -33,7 +33,7 @@ export interface InvoicePaymentDto {
     method: string
     amount: number
     paymentTime?: string
-    balance: string
+    balance: number
     findRedemption: string
 }
 

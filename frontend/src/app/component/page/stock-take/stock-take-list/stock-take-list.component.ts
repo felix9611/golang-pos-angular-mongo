@@ -18,22 +18,22 @@ import { StockTakeForm } from './interface'
 import { findMenuItem } from '../../../tool-function'
 import { UserStoreService } from '../../../../../state/user.service'
 import { Subscription } from 'rxjs'
-import { FilterListApi, ListOption } from '../../../components/filter-list/filter-list.component'
-import { FilterListApiSmall } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
 
 @Component({
     standalone: true,
     imports: [
-        NzSelectModule, 
-        NzCheckboxModule, 
-        CommonModule, 
-        NzFormModule, 
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
-        NzPaginationModule, 
+        NzSelectModule,
+        NzCheckboxModule,
+        CommonModule,
+        NzFormModule,
+        NzButtonModule,
+        FormsModule,
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
+        NzPaginationModule,
         FormsModule,
         FilterListApiSmall,
         FilterListApi
@@ -54,10 +54,10 @@ export class StockTakeListComponent implements OnInit {
             const answer = findMenuItem(data, 'Stock Take', 'stock-take-list')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                  // keep default value
             }
         })
@@ -83,14 +83,14 @@ export class StockTakeListComponent implements OnInit {
         this.loadStockTakeLists()
     }
 
+    superAdmin: boolean = false
+
     userRightInside: any = {
         read: false,
         write: false,
         update: false,
         delete: false
     }
-
-    superAdmin: boolean = false
 
     dataLists: any[] = []
     totals: number = 0
@@ -126,7 +126,7 @@ export class StockTakeListComponent implements OnInit {
     }
 
     async submitForm() {
-        const res = await postApiWithAuth('/stock-take/create-form', this.editForm)
+        const res = await postApiWithAuth('/stock-take/create', this.editForm)
         if (res.error) {
             this.message.error(res.error)
         } else {
@@ -143,7 +143,7 @@ export class StockTakeListComponent implements OnInit {
     }
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     getToDetail(id: string) {
@@ -171,26 +171,24 @@ export class StockTakeListComponent implements OnInit {
     }
 
     async finshForm() {
-        const res = await getApiWithAuth(`/stock-take/finish/${this.handleId}`)
-        if (res.finished) {
-            this.message.success(res.message)
-            this.loadStockTakeLists()
-            this.closeFinishDialog()
-        } else {
-            this.message.error(res.errore)
-            this.closeFinishDialog()
-        }
-    }
-
-    async cancelForm() {
-        const res = await getApiWithAuth(`/stock-take/void/${this.handleId}`)
+        const res = await deleteApiWithAuth(`/stock-take/finish/${this.handleId}`)
         if (res.finished) {
             this.message.success(res.message)
             this.loadStockTakeLists()
             this.closeFinishDialog()
         } else {
             this.message.error(res.error)
-            this.closeFinishDialog()
+        }
+    }
+
+    async cancelForm() {
+        const res = await deleteApiWithAuth(`/stock-take/void/${this.handleId}`)
+        if (res.finished) {
+            this.message.success(res.message)
+            this.loadStockTakeLists()
+            this.closeCancelDialog()
+        } else {
+            this.message.error(res.error)
         }
     }
     // Location data
@@ -219,7 +217,7 @@ export class StockTakeListComponent implements OnInit {
             this.placeTotal = res.length ?? 0;
         
             this.placeOptions = this.places.map((a: any) => ({
-                value: a.id,
+                value: a._id,
                 label: `${a.placeCode} - ${a.placeName}`,
             }))
     

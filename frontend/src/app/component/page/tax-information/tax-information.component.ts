@@ -1,7 +1,7 @@
 import { Component, OnChanges } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { deleteApiWithAuth, getApiWithAuth, postApiWithAuth } from '../../../../tool/httpRequest-auth'
+import { getApiWithAuth, postApiWithAuth } from '../../../../tool/httpRequest-auth'
 import { NzTableModule } from 'ng-zorro-antd/table'
 import { NzButtonModule } from 'ng-zorro-antd/button'
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
@@ -57,10 +57,10 @@ export class TaxInformationComponent {
             const answer = findMenuItem(data, 'Tax Information', 'tax-information')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                  // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
@@ -89,7 +89,7 @@ export class TaxInformationComponent {
     }
 
     editForm: TaxInfomationForm =  {
-        id: '',
+        _id: '',
         nationCode: '',
         nationName: '',
         countryCode: '',
@@ -119,6 +119,9 @@ export class TaxInformationComponent {
 
     ngOnInit() {
         this.loadTaxInfoLists()
+        this.loadDeptLists()
+        this.loadPlaceLists()
+        
     }
 
     excelFileSetting: any = {
@@ -132,9 +135,16 @@ export class TaxInformationComponent {
         this.excelFieldList = res.fieldLists.map((item: any) => item.excelFieldName)
     }
 
+    async loadPlaceLists() {
+        this.placeLists = await getApiWithAuth('/base/location/getAll')
+    }
+
+    async loadDeptLists() {
+        this.deptLists = await getApiWithAuth('/base/budget/getBudgetSummary')
+    }
 
     async submitForm() {
-        const url = this.editForm.id === '' ? '/base/tax-information/create' : `/base/tax-information/update`
+        const url = this.editForm._id === '' ? '/base/tax-information/create' : `/base/tax-information/update`
 
         console.log(this.editForm)
         const res = await postApiWithAuth(url, {
@@ -145,7 +155,7 @@ export class TaxInformationComponent {
 
         if (res.error) {
             this.message.error(res.error)
-        } else if (!res.error) {
+        } else if (res.matchedCount === 1 || !res.error) {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadTaxInfoLists()
@@ -164,7 +174,7 @@ export class TaxInformationComponent {
 
     closeDialog() {
         this.editForm = {
-            id: '',
+            _id: '',
             nationCode: '',
             nationName: '',
             countryCode: '',
@@ -190,33 +200,37 @@ export class TaxInformationComponent {
     }
 
     async handleRemove() {
-        const url = `/base/tax-information/void/${this.handleRemoveId}`
+        const url = `/base/tax-information/remove/${this.handleRemoveId}`
 
-        const res: any = await deleteApiWithAuth(url)
+        const res: any = await getApiWithAuth(url)
 
-        if (res.error) {
-            this.message.error(res.error)
-        } else if (!res.error) {
-            this.message.success('Delete successful!')
-            this.closeRemoveDialog()
+        if (res.message) {
+            this.message.info(res.message)
             this.loadTaxInfoLists()
+            this.closeRemoveDialog()
+        } else {
+            this.message.error(res.error)
         }
     }
 
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     async getOneData(id:string) {
         const res = await getApiWithAuth(`/base/tax-information/one/${id}`)
-        this.editForm = {
-            ...res,
-            taxRate: res.taxRate * 100,
-            importRate: res.importRate * 100
+        if (res.error) {
+            this.message.error(res.error)
+        } else if (!res.error) {
+            this.editForm = {
+                ...res,
+                taxRate: res.taxRate * 100,
+                importRate: res.importRate * 100
+            }
+            this.department = res.department
+            this.okText = 'Update'
+            this.showDialog()
         }
-        this.department = res.department
-        this.okText = 'Update'
-        this.showDialog()
     }
 }

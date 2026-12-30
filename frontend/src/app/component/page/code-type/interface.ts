@@ -1,5 +1,5 @@
 export interface CodeTypeForm {
-    id?: string,
+    _id?: string,
     valueCode: string,
     valueName: string
     type: string

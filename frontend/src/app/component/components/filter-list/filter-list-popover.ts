@@ -17,7 +17,7 @@ import {
       #panel
       popover="auto"
       role="dialog"
-      [attr.aria-label]="label || 'Select'"
+      [attr.aria-label]="label || '選擇項目'"
       (toggle)="onToggle($event)"
       (keydown.escape)="$event.stopPropagation()"
     >

@@ -1,5 +1,4 @@
 export const environment = {
     production: true,
-    apiUrl: 'http://localhost:6600',
-    port: 7780
+    apiUrl: 'http://localhost:6600'
 }

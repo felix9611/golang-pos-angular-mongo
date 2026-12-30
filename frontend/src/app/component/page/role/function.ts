@@ -4,9 +4,9 @@ export function buildTreeForUI(data: any[]) {
   
     // Initialize Map with transformed objects
     data.forEach(item => {
-      map.set(String(item.id), { 
+      map.set(String(item._id), { 
         title: item.name, 
-        key: String(item.id), 
+        key: String(item._id), 
         children: [] 
       })
     })
@@ -15,9 +15,9 @@ export function buildTreeForUI(data: any[]) {
     data.forEach(item => {
       const parentId = String(item.mainId)
       if (parentId && map.has(parentId)) {
-        map.get(parentId)!.children.push(map.get(String(item.id)));
+        map.get(parentId)!.children.push(map.get(String(item._id)));
       } else {
-        tree.push(map.get(String(item.id)))
+        tree.push(map.get(String(item._id)))
       }
     })
   
