@@ -199,7 +199,7 @@ func GetInvRecordByDataType(
 				"let": bson.M{
 					"productIdStr": bson.M{
 						"$convert": bson.M{
-							"input":   "$productId",
+							"input":   "$ProductId",
 							"to":      "objectId",
 							"onError": nil,
 							"onNull":  nil,
