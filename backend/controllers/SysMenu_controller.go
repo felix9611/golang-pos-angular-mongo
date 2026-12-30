@@ -215,6 +215,13 @@ func GetAllMenuItems(c *gin.Context) {
 // @Success      200      {object}  []dto.SysMenuChildrenSencond
 // @Router       /sys/menu/user/tree-menu [post]
 func GetMenusByIds(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var query dto.GetMenusByIds
 	if err := c.ShouldBindJSON(&query); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

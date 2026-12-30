@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"golang-pos-mongo-backend/backend/auth"
 	"golang-pos-mongo-backend/backend/dto"
 	"golang-pos-mongo-backend/backend/services"
 	"net/http"
@@ -17,6 +18,13 @@ import (
 // @Param        request  body      dto.InvoiceDashboardReqDto  true  "Request Body"
 // @Router      /query/invoice [post]
 func IvoivceItemQuery(ctx *gin.Context) {
+	value, _ := ctx.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		ctx.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.InvoiceDashboardReqDto
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -40,6 +48,13 @@ func IvoivceItemQuery(ctx *gin.Context) {
 // @Param        request  body      dto.InvoiceDashboardReqDto  true  "Request Body"
 // @Router      /query/product-location [post]
 func ProductLocationQuery(ctx *gin.Context) {
+	value, _ := ctx.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		ctx.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.InvoiceDashboardReqDto
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -63,6 +78,13 @@ func ProductLocationQuery(ctx *gin.Context) {
 // @Param        request  body      dto.InvoiceDashboardReqDto  true  "Request Body"
 // @Router      /query/inventory_records [post]
 func InvRecordQuery(ctx *gin.Context) {
+	value, _ := ctx.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		ctx.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.InvoiceDashboardReqDto
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

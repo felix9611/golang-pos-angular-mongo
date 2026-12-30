@@ -95,6 +95,13 @@ func ListJobBoard(c *gin.Context) {
 // @Success      200      {object}  models.JobDashboard
 // @Router       /tasksget-one/{id} [get]
 func GetTaskById(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	result, err := services.GetTaskById(id)
 	if err != nil {
@@ -157,6 +164,13 @@ func UpdateTaskById(c *gin.Context) {
 // @Success      200      {object}  dto.GeneralUpdateInactiveResponseBody
 // @Router       /tasks/void/{id} [delete]
 func VoidTaskByID(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	result, err := services.VoidTaskById(id)
 	if err != nil {

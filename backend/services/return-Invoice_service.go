@@ -538,8 +538,8 @@ func ListReturnInvoiceWithFilter(req dto.InvoiceListRequestDto) ([]dto.ReturnInv
 			result.InvoiceCreatedAt = dt.Time().Format("2006-01-02 15:04:05")
 		}
 
-		result.PlaceName, _ = tools.GetNestedValue(item, "location", "placeCode").(string)
-		result.PlaceCode, _ = tools.GetNestedValue(item, "location", "placeName").(string)
+		result.PlaceName, _ = tools.GetNestedValue(item, "location", "placeName").(string)
+		result.PlaceCode, _ = tools.GetNestedValue(item, "location", "placeCode").(string)
 
 		LastResults = append(LastResults, result)
 	}

@@ -57,6 +57,13 @@ func CreateMemberClass(c *gin.Context) {
 // @Success      200      {object}  models.MemberClass
 // @Router       /member/member-class/one/{id} [get]
 func GetCreateMemberClassById(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	result, err := services.GetOneMemberClassById(id)
 	if err != nil {
@@ -96,6 +103,13 @@ func ListMemberClass(c *gin.Context) {
 // @Success      200      {object}  []models.MemberClass
 // @Router       /member/member-class/all [get]
 func GetMemberClasses(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	productTypes, err := services.ListAllMemberClass()
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get asset types"})
