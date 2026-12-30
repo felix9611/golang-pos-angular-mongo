@@ -145,7 +145,7 @@ export class StockInComponent implements OnInit {
 
     async submitForm() {
         this.reloadProductLocation = false
-        const res = await postApiWithAuth('/product/product-list/stock-in', this.stockInForm)
+        const res = await postApiWithAuth('/inventory/stock-in', this.stockInForm)
         if (res.error) {
             this.message.error(res.error)
         } else {

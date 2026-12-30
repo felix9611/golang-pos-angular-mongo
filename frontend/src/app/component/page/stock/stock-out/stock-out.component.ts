@@ -154,7 +154,7 @@ export class StockOutComponent implements OnInit {
 
     async submitForm() {
         this.reloadProductLocation = false
-        const res = await postApiWithAuth('/product/product-list/stock-out', this.stockInForm)
+        const res = await postApiWithAuth('/inventory/stock-out', this.stockInForm)
         if (!res.error) {
             this.message.success('Stock out success!')
             this.reloadProductLocation = true
