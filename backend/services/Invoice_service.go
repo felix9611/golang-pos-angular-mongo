@@ -132,7 +132,7 @@ func CreateInvoice(data dto.InvoiceDto) (interface{}, error) {
 
 	CreateActionRecord("Create Invoice", "POST", "Member", data, "Success")
 	newInvoiceId := invoice.ID.Hex()
-	return gin.H{"message": "Invoice created successfully!", "id": newInvoiceId}, nil
+	return gin.H{"message": "Invoice created successfully!", "_id": newInvoiceId}, nil
 }
 
 func randomNumber() string {

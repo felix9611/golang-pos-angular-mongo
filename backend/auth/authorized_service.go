@@ -34,7 +34,7 @@ func AuthPayloadFunc() func(data interface{}) jwt.MapClaims {
 				"deptIds":    v.DeptIds,
 				"superAdmin": v.SuperAdmin,
 				"manager":    v.Manager,
-				"id":         v.ID,
+				"_id":         v.ID,
 			}
 		}
 		return jwt.MapClaims{}

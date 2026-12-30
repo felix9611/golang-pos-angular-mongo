@@ -7,7 +7,7 @@ import (
 )
 
 type InventoryRecords struct {
-	ID        primitive.ObjectID `bson:"_id,omitempty"`
+	ID        primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	ProductId string             `bson:"ProductId,omitempty" json:"ProductId"`
 	LocFrom   string             `bson:"locFrom,omitempty" json:"locFrom"`
 	LocTo     string             `bson:"locTo,omitempty" json:"locTo"`

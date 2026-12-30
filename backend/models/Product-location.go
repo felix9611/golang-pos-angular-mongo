@@ -5,7 +5,7 @@ import (
 )
 
 type ProductLocations struct {
-	ID         primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ID         primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	ProductId  string             `bson:"productId" json:"productId"`
 	LocationId string             `bson:"locationId" json:"locationId"`
 	Qty        float64            `bson:"qty" json:"qty"`

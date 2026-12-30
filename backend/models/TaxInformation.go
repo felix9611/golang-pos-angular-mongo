@@ -6,7 +6,7 @@ import (
 )
 
 type TaxInformations struct {
-	ID        primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID        primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	NationCode string             `bson:"nationCode" json:"nationCode"`
 	NationName string             `bson:"nationName" json:"nationName"`
 	CountryCode string             `bson:"countryCode" json:"countryCode"`

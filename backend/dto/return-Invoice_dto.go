@@ -31,7 +31,7 @@ type CreateReturnInvoiceDto struct {
 	ReturnItems      []CreateReturnInvoiceItemDto
 }
 type ReturnInvoiceItemDetail struct {
-	ID              primitive.ObjectID  `bson:"_id,omitempty" json:"id"`
+	ID              primitive.ObjectID  `bson:"_id,omitempty" json:"_id"`
 	ReturnDataId    string              `json:"returnDataId" bson:"returnDataId"`
 	ReturnInvoiceId string              `json:"returnInvoiceId" bson:"returnInvoiceId"`
 	ProductId       string              `json:"productId" bson:"productId"`
@@ -45,7 +45,7 @@ type ReturnInvoiceItemDetail struct {
 }
 
 type ReturnInvoiceDetail struct {
-	ID               primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID               primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	InvoiceNumber    string             `json:"invoiceNumber" bson:"invoiceNumber"`
 	ReturnDate       string             `json:"returnDate" bson:"returnDate"`
 	ReturnReason     string             `json:"returnReason" bson:"returnReason"`
@@ -67,7 +67,7 @@ type ReturnInvoiceDetail struct {
 }
 
 type ReturnInvoiceDetailResponse struct {
-	ID               primitive.ObjectID        `bson:"_id,omitempty" json:"id"`
+	ID               primitive.ObjectID        `bson:"_id,omitempty" json:"_id"`
 	InvoiceNumber    string                    `json:"invoiceNumber" bson:"invoiceNumber"`
 	ReturnDate       string                    `json:"returnDate" bson:"returnDate"`
 	ReturnReason     string                    `json:"returnReason" bson:"returnReason"`

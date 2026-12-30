@@ -7,7 +7,7 @@ import (
 )
 
 type ProductTypes struct {
-	ID            primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID            primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	TypeCode      string             `bson:"typeCode" json:"typeCode"`
 	TypeName      string             `bson:"typeName" json:"typeName"`
 	TypeOtherName string             `bson:"typeOtherName" json:"typeOtherName"` // typeOtherName

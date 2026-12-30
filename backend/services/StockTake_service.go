@@ -72,7 +72,7 @@ func GetOneStockTakeFormByID(id string) (interface{}, error) {
 	}
 
 	return gin.H{
-		"id":             stockTakeForm.ID,
+		"_id":             stockTakeForm.ID,
 		"actionName":     stockTakeForm.ActionName,
 		"actionPlaceId":  stockTakeForm.ActionPlaceId,
 		"remark":         stockTakeForm.Remark,

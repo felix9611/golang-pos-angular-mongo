@@ -21,7 +21,7 @@ type InvoiceDto struct {
 }
 
 type InvoicePureBody struct {
-	ID           primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID           primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	Number       string             `bson:"number,omitempty" json:"number"`
 	TotalAmount  float64            `bson:"totalAmount,omitempty" json:"totalAmount"`
 	Discount     float64            `bson:"discount,omitempty" json:"discount"`
@@ -37,7 +37,7 @@ type InvoicePureBody struct {
 }
 
 type InvoiceBody struct {
-	ID              primitive.ObjectID      `bson:"_id,omitempty" json:"id"`
+	ID              primitive.ObjectID      `bson:"_id,omitempty" json:"_id"`
 	Number          string                  `bson:"number,omitempty" json:"number"`
 	MemberId        string                  `bson:"memberId,omitempty" json:"memberId"`
 	LocationId      string                  `bson:"locationId,omitempty" json:"locationId"`
@@ -55,7 +55,7 @@ type InvoiceBody struct {
 }
 
 type InvoiceItemListBody struct {
-	ID           primitive.ObjectID  `bson:"_id,omitempty" json:"id,omitempty"`
+	ID           primitive.ObjectID  `bson:"_id,omitempty" json:"_id"`
 	InvoiceId    string              `bson:"invoiceId" json:"invoiceId"`
 	ProductId    string              `bson:"productId" json:"productId"`
 	Qty          float64             `bson:"qty" json:"qty"`
@@ -70,7 +70,7 @@ type InvoiceItemListBody struct {
 }
 
 type InvoiceListBody struct {
-	ID           primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID           primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	Number       string             `bson:"number,omitempty" json:"number"`
 	MemberId     string             `bson:"memberId,omitempty" json:"memberId"`
 	LocationId   string             `bson:"locationId,omitempty" json:"locationId"`

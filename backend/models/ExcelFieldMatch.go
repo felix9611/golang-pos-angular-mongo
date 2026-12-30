@@ -7,7 +7,7 @@ import (
 )
 
 type ExcelFieldMatchs struct {
-	ID           primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID           primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	FunctionCode string             `bson:"functionCode" json:"functionCode"`
 	FunctionName string             `bson:"functionName" json:"functionName"`
 	FunctionType string             `bson:"functionType" json:"functionType"`

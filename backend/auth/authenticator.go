@@ -43,7 +43,7 @@ func InitAuthParams() *jwt.GinJWTMiddleware {
 					"deptIds":    v.DeptIds,
 					"superAdmin": v.SuperAdmin,
 					"manager":    v.Manager,
-					"id":         v.ID,
+					"_id":         v.ID,
 				}
 			}
 			return jwt.MapClaims{}
@@ -65,7 +65,7 @@ func InitAuthParams() *jwt.GinJWTMiddleware {
 				user.Manager = v
 			}
 
-			if v, ok := claims["id"].(string); ok {
+			if v, ok := claims["_id"].(string); ok {
 				objectID, _ := primitive.ObjectIDFromHex(v)
 				user.ID = objectID
 			}

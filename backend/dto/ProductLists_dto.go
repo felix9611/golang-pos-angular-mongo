@@ -8,14 +8,14 @@ import (
 )
 
 type ListProductDetailPure struct {
-	ID          primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID          primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	ProductCode string             `bson:"productCode" json:"productCode"`
 	ProductName string             `bson:"productName" json:"productName"`
 	ItemCode    string             `bson:"itemCode" json:"itemCode"`
 	BrandCode   string             `bson:"brandCode" json:"brandCode"`
-	BrandName   string             `bson:"brandName" 	json:"brandName"`
-	TypeID      string             `bson:"typeId"	json:"typeId"`
-	DeptID      string             `bson:"deptId" 	json:"deptId"`
+	BrandName   string             `bson:"brandName" json:"brandName"`
+	TypeID      string             `bson:"typeId" json:"typeId"`
+	DeptID      string             `bson:"deptId" json:"deptId"`
 	Unit        string             `bson:"unit" json:"unit"`
 	CostPrice   float64            `bson:"costPrice" json:"costPrice"`
 	RetailPrice float64            `bson:"retailPrice" json:"retailPrice"`
@@ -32,14 +32,14 @@ type ListProductDetailPure struct {
 }
 
 type ListProductDetail struct {
-	ID          primitive.ObjectID  `bson:"_id,omitempty" json:"id"`
+	ID          primitive.ObjectID  `bson:"_id,omitempty" json:"_id"`
 	ProductCode string              `bson:"productCode" json:"productCode"`
 	ProductName string              `bson:"productName" json:"productName"`
 	ItemCode    string              `bson:"itemCode" json:"itemCode"`
 	BrandCode   string              `bson:"brandCode" json:"brandCode"`
-	BrandName   string              `bson:"brandName" 	json:"brandName"`
-	TypeID      string              `bson:"typeId"	json:"typeId"`
-	DeptID      string              `bson:"deptId" 	json:"deptId"`
+	BrandName   string              `bson:"brandName" json:"brandName"`
+	TypeID      string              `bson:"typeId" json:"typeId"`
+	DeptID      string              `bson:"deptId" json:"deptId"`
 	Unit        string              `bson:"unit" json:"unit"`
 	CostPrice   float64             `bson:"costPrice" json:"costPrice"`
 	RetailPrice float64             `bson:"retailPrice" json:"retailPrice"`

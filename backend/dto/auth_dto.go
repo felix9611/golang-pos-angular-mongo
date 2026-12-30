@@ -15,5 +15,5 @@ type AuthUser struct {
 	DeptIds    []primitive.ObjectID `json:"deptIds"`
 	SuperAdmin bool                 `json:"superAdmin"`
 	Manager    bool                 `json:"manager"`
-	ID         string               `json:"id"`
+	ID         string               `json:"_id"`
 }

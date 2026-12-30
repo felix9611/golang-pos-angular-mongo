@@ -14,7 +14,7 @@ type ListStockTakeDto struct {
 }
 
 type GetStockTakeResponse struct {
-	ID            primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID            primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	ActionName    string             `bson:"actionName" json:"actionName"`
 	ActionPlaceId string             `bson:"actionPlaceId" json:"actionPlaceId"`
 	Remark        string             `bson:"remark" json:"remark"`
@@ -34,7 +34,7 @@ type StockTakeResponseList struct {
 }
 
 type GetStockTakeItemResponse struct {
-	ID          primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID          primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	StockTakeId primitive.ObjectID `bson:"stockTakeId" json:"stockTakeId"`
 	AssetId     primitive.ObjectID `bson:"assetId" json:"assetId"`
 	AssetCode   string             `bson:"assetCode" json:"assetCode"`
@@ -47,7 +47,7 @@ type GetStockTakeItemResponse struct {
 }
 
 type GetStockTakeFormWithItemsResponse struct {
-	ID             primitive.ObjectID         `bson:"_id,omitempty" json:"id"`
+	ID             primitive.ObjectID         `bson:"_id,omitempty" json:"_id"`
 	ActionName     string                     `bson:"actionName" json:"actionName"`
 	ActionPlaceId  string                     `bson:"actionPlaceId" json:"actionPlaceId"`
 	Remark         string                     `bson:"remark" json:"remark"`

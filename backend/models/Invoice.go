@@ -7,7 +7,7 @@ import (
 )
 
 type Invoice struct {
-	ID           primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ID           primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	Number       string             `bson:"number" json:"number"`
 	MemberId     string             `bson:"memberId" json:"memberId"`
 	LocationId   string             `bson:"locationId" json:"locationId"`
@@ -23,7 +23,7 @@ type Invoice struct {
 }
 
 type InvoiceItemList struct {
-	ID           primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ID           primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	InvoiceId    string             `bson:"invoiceId" json:"invoiceId"`
 	ProductId    string             `bson:"productId" json:"productId"`
 	Qty          float64            `bson:"qty" json:"qty"`
@@ -37,7 +37,7 @@ type InvoiceItemList struct {
 }
 
 type InvoicePayment struct {
-	ID          primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ID          primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	InvoiceId   string             `bson:"invoiceId" json:"invoiceId"`
 	Method      string             `bson:"method" json:"method"`
 	Amount      float64            `bson:"amount" json:"amount"`

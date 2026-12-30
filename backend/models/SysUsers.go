@@ -7,7 +7,7 @@ import (
 )
 
 type SysUsers struct {
-	ID           *primitive.ObjectID  `bson:"_id"  json:"_id"`
+	ID           *primitive.ObjectID  `bson:"_id,omitempty"  json:"_id"`
 	Username     string               `bson:"username" json:"username"`
 	Password     string               `bson:"password" json:"-"`
 	Email        string               `bson:"email" json:"email"`
