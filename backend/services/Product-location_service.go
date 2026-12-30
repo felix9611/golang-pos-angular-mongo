@@ -280,9 +280,14 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 		return gin.H{"error": "Database query failed!"}, err
 	}
 
+	productDetail, ok := productInfo.(*models.ProductLists)
+	if !ok || productDetail == nil {
+		return gin.H{"error": "Invalid product data!"}, nil
+	}
+
 	newQty := existingProductLocation.Qty + entryData.Qty
-	newTotalPrice := existingProductLocation.TotalPrice + entryData.TotalPrice
-	newTotalCost := existingProductLocation.TotalCost + entryData.TotalCost
+	newTotalPrice := existingProductLocation.TotalPrice + (productDetail.RetailPrice * entryData.Qty)
+	newTotalCost := existingProductLocation.TotalCost + (productDetail.CostPrice * entryData.Qty)
 
 	updateData := bson.M{
 		"$set": bson.M{
@@ -409,9 +414,14 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 		}
 	}
 
+	productDetail, ok := productInfo.(*models.ProductLists)
+	if !ok || productDetail == nil {
+		return gin.H{"error": "Invalid product data!"}, nil
+	}
+
 	newQty := fromProductLocation.Qty - entryData.Qty
-	newTotalPrice := fromProductLocation.TotalPrice - entryData.TotalPrice
-	newTotalCost := fromProductLocation.TotalCost - entryData.TotalCost
+	newTotalPrice := fromProductLocation.TotalPrice - (productDetail.RetailPrice * entryData.Qty)
+	newTotalCost := fromProductLocation.TotalCost - (productDetail.CostPrice * entryData.Qty)
 
 	updateData := bson.M{
 		"$set": bson.M{
@@ -426,8 +436,8 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 	}
 
 	newPlaceQty := toProductLocation.Qty + entryData.Qty
-	newPlaceTotalPrice := toProductLocation.TotalPrice + entryData.TotalPrice
-	newPlaceTotalCost := toProductLocation.TotalCost + entryData.TotalCost
+	newPlaceTotalPrice := fromProductLocation.TotalPrice + (productDetail.RetailPrice * entryData.Qty)
+	newPlaceTotalCost := fromProductLocation.TotalCost + (productDetail.CostPrice * entryData.Qty)
 
 	updateNewData := bson.M{
 		"$set": bson.M{
@@ -495,9 +505,14 @@ func StockOut(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 		return gin.H{"error": "Insufficient stock!"}, err
 	}
 
+	productDetail, ok := productInfo.(*models.ProductLists)
+	if !ok || productDetail == nil {
+		return gin.H{"error": "Invalid product data!"}, nil
+	}
+
 	newQty := fromProductLocation.Qty - entryData.Qty
-	newTotalPrice := fromProductLocation.TotalPrice - entryData.TotalPrice
-	newTotalCost := fromProductLocation.TotalCost - entryData.TotalCost
+	newTotalPrice := fromProductLocation.TotalPrice - (productDetail.RetailPrice * entryData.Qty)
+	newTotalCost := fromProductLocation.TotalCost - (productDetail.CostPrice * entryData.Qty)
 
 	updateData := bson.M{
 		"$set": bson.M{
