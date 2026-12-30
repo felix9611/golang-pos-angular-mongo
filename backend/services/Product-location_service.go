@@ -246,6 +246,11 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 	var existingProductLocation models.ProductLocations
 	err = collection.FindOne(ctx, filter).Decode(&existingProductLocation)
 
+	productDetail, ok := productInfo.(*models.ProductLists)
+	if !ok || productDetail == nil {
+		return gin.H{"error": "Invalid product data!"}, nil
+	}
+
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 
@@ -253,8 +258,8 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 				ProductId:  entryData.ProductId,
 				LocationId: entryData.LocationId,
 				Qty:        entryData.Qty,
-				TotalPrice: entryData.TotalPrice,
-				TotalCost:  entryData.TotalCost,
+				TotalPrice: productDetail.RetailPrice * entryData.Qty,
+				TotalCost:  productDetail.CostPrice * entryData.Qty,
 			}
 
 			if _, err := collection.InsertOne(ctx, productLocation); err != nil {
@@ -266,7 +271,7 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 				LocFrom:   entryData.LocationId,
 				LocTo:     entryData.LocationId,
 				Qty:       entryData.Qty,
-				Cost:      entryData.TotalCost,
+				Cost:      productDetail.CostPrice * entryData.Qty,
 			}
 
 			if _, err = InsertInventoryRecord(insertRecord); err != nil {
@@ -278,11 +283,6 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 		}
 
 		return gin.H{"error": "Database query failed!"}, err
-	}
-
-	productDetail, ok := productInfo.(*models.ProductLists)
-	if !ok || productDetail == nil {
-		return gin.H{"error": "Invalid product data!"}, nil
 	}
 
 	newQty := existingProductLocation.Qty + entryData.Qty
@@ -306,7 +306,7 @@ func StockIn(entryData dto.StockInOutProductLocationDto) (interface{}, error) {
 		LocFrom:   "",
 		LocTo:     entryData.LocationId,
 		Qty:       entryData.Qty,
-		Cost:      entryData.TotalCost,
+		Cost:      productDetail.CostPrice * entryData.Qty,
 	}
 
 	if _, err = InsertInventoryRecord(insertRecord); err != nil {
@@ -359,15 +359,19 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 		}
 	}
 
-	err = collection.FindOne(ctx, toFilter).Decode(&toProductLocation)
+	productDetail, ok := productInfo.(*models.ProductLists)
+	if !ok || productDetail == nil {
+		return gin.H{"error": "Invalid product data!"}, nil
+	}
 
+	err = collection.FindOne(ctx, toFilter).Decode(&toProductLocation)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			if err == mongo.ErrNoDocuments {
 
 				newQty := fromProductLocation.Qty - entryData.Qty
-				newTotalPrice := fromProductLocation.TotalPrice - entryData.TotalPrice
-				newTotalCost := fromProductLocation.TotalCost - entryData.TotalCost
+				newTotalPrice := fromProductLocation.TotalPrice - (productDetail.RetailPrice * entryData.Qty)
+				newTotalCost := fromProductLocation.TotalCost - (productDetail.CostPrice * entryData.Qty)
 
 				updateData := bson.M{
 					"$set": bson.M{
@@ -385,8 +389,8 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 					ProductId:  entryData.ProductId,
 					LocationId: entryData.ToLocationId,
 					Qty:        entryData.Qty,
-					TotalPrice: entryData.TotalPrice,
-					TotalCost:  entryData.TotalCost,
+					TotalPrice: productDetail.RetailPrice * entryData.Qty,
+					TotalCost:  productDetail.CostPrice * entryData.Qty,
 				}
 
 				if _, err := collection.InsertOne(ctx, productLocation); err != nil {
@@ -399,7 +403,7 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 					LocFrom:   entryData.FromLocationId,
 					LocTo:     entryData.ToLocationId,
 					Qty:       recordQtys,
-					Cost:      entryData.TotalCost,
+					Cost:      productDetail.CostPrice * entryData.Qty,
 				}
 
 				if _, err = InsertInventoryRecord(insertRecord); err != nil {
@@ -412,11 +416,6 @@ func StockMove(entryData dto.StockMoveProductLocationDto) (interface{}, error) {
 
 			return gin.H{"error": "Database query failed!"}, err
 		}
-	}
-
-	productDetail, ok := productInfo.(*models.ProductLists)
-	if !ok || productDetail == nil {
-		return gin.H{"error": "Invalid product data!"}, nil
 	}
 
 	newQty := fromProductLocation.Qty - entryData.Qty
