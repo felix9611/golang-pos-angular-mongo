@@ -17,6 +17,10 @@ func GetStockTakesCollection() *mongo.Collection {
 	return config.GetCollection("stock_takes")
 }
 
+func GetStockTakesItemsCollection() *mongo.Collection {
+	return config.GetCollection("stock_take_items")
+}
+
 func CreateStockTakeForm(stockTakeForm dto.CreateStockTakeForm) (interface{}, error) {
 	collection := GetStockTakesCollection()
 
@@ -72,7 +76,7 @@ func GetOneStockTakeFormByID(id string) (interface{}, error) {
 	}
 
 	return gin.H{
-		"_id":             stockTakeForm.ID,
+		"_id":            stockTakeForm.ID,
 		"actionName":     stockTakeForm.ActionName,
 		"actionPlaceId":  stockTakeForm.ActionPlaceId,
 		"remark":         stockTakeForm.Remark,
@@ -99,7 +103,7 @@ func ListStockTakeForms(pageDto *dto.ListStockTakeDto) (interface{}, error) {
 
 	filters := bson.M{}
 
-	if pageDto.Name == "" {
+	if pageDto.Name != "" {
 		filters["actionName"] = bson.M{"$regex": pageDto.Name, "$options": "i"}
 	}
 
@@ -192,7 +196,7 @@ func UpdateStockTakeForm(updateData *models.StockTakes) (interface{}, error) {
 }
 
 func GetStockTakeItem(stockTakeId string) (interface{}, error) {
-	collection := GetStockTakesCollection()
+	collection := GetStockTakesItemsCollection()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
@@ -305,17 +309,7 @@ func GetStockTakeItem(stockTakeId string) (interface{}, error) {
 		{{Key: "$unwind", Value: bson.D{{Key: "path", Value: "$product"}, {Key: "preserveNullAndEmptyArrays", Value: true}}}},
 	}
 
-	collectionItems := config.GetCollection("stock_take_items")
-
-	cursor, err3 := collectionItems.Find(context.Background(), bson.M{"stockTakeId ": stockTakeId})
-	if err3 != nil {
-		return nil, err3
-	}
-
-	ctx, cancel = context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	cursor, err = collection.Aggregate(ctx, pipeline)
+	cursor, err := collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
@@ -330,7 +324,7 @@ func GetStockTakeItem(stockTakeId string) (interface{}, error) {
 }
 
 func StockTakeItemSubmit(stockTakeItem *models.StockTakeItems) (interface{}, error) {
-	collection := GetStockTakesCollection()
+	collection := GetStockTakesItemsCollection()
 
 	stockTakeItem.CheckTime = time.Now().Format("2006-01-02 15:04:05")
 
