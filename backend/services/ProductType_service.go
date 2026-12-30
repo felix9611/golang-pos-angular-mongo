@@ -34,6 +34,7 @@ func CreateProductType(productType *models.ProductTypes) (interface{}, error) {
 	filter := bson.M{
 		"typeCode": productType.TypeCode,
 		"typeName": productType.TypeName,
+		"status":   1,
 	}
 
 	collection := GetProductTypesCollection()
@@ -53,13 +54,12 @@ func CreateProductType(productType *models.ProductTypes) (interface{}, error) {
 			productType.UpdatedAt = time.Now()
 		}
 
-		CreateActionRecord("Product Type Create", "POST", "Product Type", productType, "Success")
-
 		result, err := collection.InsertOne(context.Background(), productType)
 		if err != nil {
 			return gin.H{"error": "failed to create product type"}, err
 		}
 
+		CreateActionRecord("Product Type Create", "POST", "Product Type", productType, "Success")
 		return result, nil
 	} else {
 		return gin.H{"error": "This product type Record with the same details already exists"}, nil
