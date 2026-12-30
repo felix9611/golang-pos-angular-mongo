@@ -19,6 +19,13 @@ import (
 // @Success      200      {object}  dto.GeneralCreateResponseBody
 // @Router      /invoice/create [post]
 func CreateInvoice(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.InvoiceDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -43,6 +50,13 @@ func CreateInvoice(c *gin.Context) {
 // @Success      200      {object}  []dto.InvoicePureBody
 // @Router       /invoice/filter/list [post]
 func ListInvoiceWithFilter(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.ListInvoiceRequestDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -67,6 +81,13 @@ func ListInvoiceWithFilter(c *gin.Context) {
 // @Success      200      {object}  dto.ListInvoices
 // @Router       /invoice/list [post]
 func ListInvoice(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	var req dto.ListInvoiceRequestDto
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -91,6 +112,13 @@ func ListInvoice(c *gin.Context) {
 // @Success      200      {object}  dto.InvoiceBody
 // @Router       /invoice/one/{id} [get]
 func GetInvoiceById(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("id")
 	result, err := services.GetOneInvoiceDetailById(id)
 	if err != nil {
@@ -109,6 +137,13 @@ func GetInvoiceById(c *gin.Context) {
 // @Success      200      {object}  dto.InvoiceBody
 // @Router       /invoice/number/{number} [get]
 func GetInvoiceByNo(c *gin.Context) {
+	value, _ := c.Get(identityKey)
+	user, ok := value.(*auth.AuthUser)
+	if !ok || user == nil {
+		c.JSON(401, gin.H{"error": "Invalid user"})
+		return
+	}
+
 	id := c.Param("number")
 	result, err := services.GetOneInvoiceDetailByInvNo(id)
 	if err != nil {
@@ -142,7 +177,7 @@ func VoidInvoiceByID(c *gin.Context) {
 		id := c.Param("id")
 		result, err := services.VoidOneInvoice(id)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to deactivate role"})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to void invoice"})
 			return
 		}
 		c.JSON(http.StatusOK, gin.H{"message": "Void Invoice successfully", "id": id, "data": result})
