@@ -384,7 +384,7 @@ export class InvoiceDashboardComponent {
             filter: this.globalFilter
         }
 
-        return await postApiWithAuth('/invoice/query/data-group-by', finalQuery)
+        return await postApiWithAuth('/query/invoice', finalQuery)
     }
 //  Department data
     departmentTotal: number = 0
