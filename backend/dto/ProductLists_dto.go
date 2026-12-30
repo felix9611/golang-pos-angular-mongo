@@ -56,8 +56,8 @@ type ListProductDetail struct {
 type ListProductReqDto struct {
 	Page        int      `json:"page"`
 	Limit       int      `json:"limit"`
-	ProductCode string   `json:"assetCode"`
-	ProductName string   `json:"assetName"`
+	ProductCode string   `json:"productCode"`
+	ProductName string   `json:"productName"`
 	TypeIds     []string `json:"typeIds"`
 	DeptIds     []string `json:"deptIds"`
 }

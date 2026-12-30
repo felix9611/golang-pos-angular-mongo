@@ -36,8 +36,8 @@ type StockTakeResponseList struct {
 type GetStockTakeItemResponse struct {
 	ID          primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	StockTakeId primitive.ObjectID `bson:"stockTakeId" json:"stockTakeId"`
-	AssetId     primitive.ObjectID `bson:"assetId" json:"assetId"`
-	AssetCode   string             `bson:"assetCode" json:"assetCode"`
+	ProductId   primitive.ObjectID `bson:"productId" json:"productId"`
+	ProductCode string             `bson:"productCode" json:"productCode"`
 	PlaceId     string             `bson:"placeId" json:"placeId"`
 	Status      string             `bson:"status" json:"status"`
 	CheckTime   string             `bson:"checkTime,omitempty" json:"checkTime"`
