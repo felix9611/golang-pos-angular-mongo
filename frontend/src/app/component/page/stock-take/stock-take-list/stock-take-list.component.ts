@@ -120,13 +120,13 @@ export class StockTakeListComponent implements OnInit {
     }
 
     async loadStockTakeLists() {
-        const res = await postApiWithAuth('/product/stock-take/list', this.searchForm)
+        const res = await postApiWithAuth('/stock-take/list', this.searchForm)
         this.dataLists = res.lists
         this.totals = res.total
     }
 
     async submitForm() {
-        const res = await postApiWithAuth('/product/stock-take/create-form', this.editForm)
+        const res = await postApiWithAuth('/stock-take/create', this.editForm)
         if (res.error) {
             this.message.error(res.error)
         } else {
@@ -171,24 +171,24 @@ export class StockTakeListComponent implements OnInit {
     }
 
     async finshForm() {
-        const res = await getApiWithAuth(`/product/stock-take/finish/${this.handleId}`)
+        const res = await deleteApiWithAuth(`/stock-take/finish/${this.handleId}`)
         if (res.finished) {
-            this.message.success(res.msg)
+            this.message.success(res.message)
             this.loadStockTakeLists()
             this.closeFinishDialog()
         } else {
-            this.message.error(res.msg)
+            this.message.error(res.error)
         }
     }
 
     async cancelForm() {
-        const res = await getApiWithAuth(`/product/stock-take/void/${this.handleId}`)
+        const res = await deleteApiWithAuth(`/stock-take/void/${this.handleId}`)
         if (res.finished) {
-            this.message.success(res.msg)
+            this.message.success(res.message)
             this.loadStockTakeLists()
-            this.closeFinishDialog()
+            this.closeCancelDialog()
         } else {
-            this.message.error(res.msg)
+            this.message.error(res.error)
         }
     }
     // Location data

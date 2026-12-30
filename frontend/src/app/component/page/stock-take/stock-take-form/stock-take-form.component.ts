@@ -72,9 +72,6 @@ await: any
 
         this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
             this.superAdmin = data.superAdmin
-            if (data.superAdmin !== true) {
-                this.placeLists = data.locations
-            }
         })
     }
 
@@ -106,7 +103,7 @@ await: any
         stockTakeItems: [],
         createdTime: '',
         finishTime: '',
-        createBy: '',
+        createdBy: '',
         _id: '',
         status: 0
       }
@@ -124,7 +121,6 @@ await: any
     }
 
     ngOnInit() {
-        this.loadLocationList()
         this.route.queryParams.subscribe((x: any) => {
             if (x.id) {
                 this.theId = x.id
@@ -134,25 +130,17 @@ await: any
     }
 
     async getOne() {
-        const res = await getApiWithAuth(`/product/stock-take/one/${ this.theId}`)    
+        const res = await getApiWithAuth(`/stock-take/one/${ this.theId}`)    
         if (res.error) {
             this.message.error(res.error)
         } else if (!res.error) {
             this.editForm = res
-            this.editForm.createdTime = res.createdTime.split('T')[0]
-        }
-    }
-
-    placeLists: any[] = []
-    async loadLocationList() {
-        if (this.superAdmin === true) {
-            const res = await getApiWithAuth('/base/location/getAll')
-            this.placeLists = res
+            this.editForm.createdTime = res.createdTime.split(' ')[0]
         }
     }
 
     async updateForm() {
-        const res = await postApiWithAuth('/product/stock-take/update-form', this.editForm)
+        const res = await postApiWithAuth('/stock-take/update-form', this.editForm)
         if (res.finished) {
             this.message.success(res.message)
         } else {
@@ -172,7 +160,7 @@ await: any
 
 
     async placeCheckStatus(productId: string) {
-        const res = await postApiWithAuth('/product/product-list/location/check', { productId, locationId: this.editForm.actionPlaceId })
+        const res = await postApiWithAuth('/inventory/check', { productId, locationId: this.editForm.actionPlaceId })
         if (res.status === true) {
             this.itemForm.status = 'Exist'
             this.itemForm.orgQty = res.data.qty
@@ -192,9 +180,9 @@ await: any
             qty: this.itemForm.checkQty
         }
 
-        const res = await postApiWithAuth('/product/stock-take/item-submit', finalData)
+        const res = await postApiWithAuth('/stock-take/item-submit', finalData)
 
-        if (res._id) {
+        if (res?.InsertedID) {
             this.message.success('Added!')
             this.getOne()
         } else {
