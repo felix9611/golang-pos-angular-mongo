@@ -328,7 +328,7 @@ func ListAllLocation() (interface{}, error) {
 		return nil, err
 	}
 
-	return gin.H{"data": locations}, nil
+	return locations, nil
 }
 
 func LocationDataFinder(placeCode string, placeName string) (models.Locations, error) {

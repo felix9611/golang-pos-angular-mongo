@@ -98,8 +98,12 @@ export class ReturnInvoiceDetailComponent implements OnInit {
 
     locationList: any[] = []
     async loadLocationList() {
-        const data = await getApiWithAuth('/base/location/getAll')
-        this.locationList = data
+        const data = await getApiWithAuth('/base/location/all')
+        if (data.length > 0) {
+            this.locationList = data
+        } else {
+            this.locationList = []
+        }
     }
 
 }
